@@ -390,5 +390,463 @@ public static class DbInitializer
 
             await context.SaveChangesAsync();
         }
+
+        await SeedExtendedTestDataAsync(context, userManager, adminUser, provider1, provider2, charity1, charity2);
+    }
+
+    private static async Task SeedExtendedTestDataAsync(
+        FoodBridgeDbContext context,
+        UserManager<ApplicationUser> userManager,
+        ApplicationUser adminUser,
+        ApplicationUser provider1,
+        ApplicationUser provider2,
+        ApplicationUser charity1,
+        ApplicationUser charity2)
+    {
+        // 1. Additional test users (Alexandria provider, Giza charity, and a suspended account)
+        var providerAlexEmail = "alex.catering@mediterranean.com";
+        var providerAlex = await userManager.FindByEmailAsync(providerAlexEmail);
+        if (providerAlex == null)
+        {
+            providerAlex = new ApplicationUser
+            {
+                UserName = providerAlexEmail,
+                Email = providerAlexEmail,
+                EmailConfirmed = true,
+                FullName = "Hossam El-Din",
+                OrganizationName = "Mediterranean Coast Catering",
+                OrganizationAddress = "105 Corniche Road, Stanley, Alexandria",
+                PhoneNumber = "+20 109 444 5566",
+                UserType = UserType.FoodProvider,
+                SpecificType = "Catering Company",
+                IsVerified = true,
+                Status = UserStatus.Active,
+                CreatedAt = DateTimeOffset.UtcNow.AddDays(-25)
+            };
+            await userManager.CreateAsync(providerAlex, "Provider@123");
+            await userManager.AddToRoleAsync(providerAlex, "Provider");
+        }
+
+        var suspendedEmail = "suspended.kitchen@test.com";
+        var suspendedUser = await userManager.FindByEmailAsync(suspendedEmail);
+        if (suspendedUser == null)
+        {
+            suspendedUser = new ApplicationUser
+            {
+                UserName = suspendedEmail,
+                Email = suspendedEmail,
+                EmailConfirmed = true,
+                FullName = "Maged Fouad",
+                OrganizationName = "Downtown Express Kitchen",
+                OrganizationAddress = "77 Ramses St, Cairo",
+                PhoneNumber = "+20 101 222 3333",
+                UserType = UserType.FoodProvider,
+                SpecificType = "Restaurant",
+                IsVerified = false,
+                Status = UserStatus.Suspended,
+                CreatedAt = DateTimeOffset.UtcNow.AddDays(-15)
+            };
+            await userManager.CreateAsync(suspendedUser, "Provider@123");
+            await userManager.AddToRoleAsync(suspendedUser, "Provider");
+        }
+
+        var charityGizaEmail = "giza.relief@charities.org";
+        var charityGiza = await userManager.FindByEmailAsync(charityGizaEmail);
+        if (charityGiza == null)
+        {
+            charityGiza = new ApplicationUser
+            {
+                UserName = charityGizaEmail,
+                Email = charityGizaEmail,
+                EmailConfirmed = true,
+                FullName = "Nadia Mansour",
+                OrganizationName = "Giza Community Kitchen & Relief",
+                OrganizationAddress = "18 Pyramids Road, Giza",
+                PhoneNumber = "+20 115 777 8888",
+                UserType = UserType.Charity,
+                SpecificType = "Community Kitchen",
+                TargetCommunityDescription = "Delivering daily hot meals and pantry staples to 180+ families across Giza and 6th of October.",
+                IsVerified = true,
+                Status = UserStatus.Active,
+                CreatedAt = DateTimeOffset.UtcNow.AddDays(-20)
+            };
+            await userManager.CreateAsync(charityGiza, "Charity@123");
+            await userManager.AddToRoleAsync(charityGiza, "Charity");
+        }
+
+        await context.SaveChangesAsync();
+
+        // 2. Extended FoodListings covering all categories & statuses
+        const string sentinelListingName = "Fresh Grilled Kofta & Basmati Rice Trays";
+        if (await context.FoodListings.AnyAsync(f => f.FoodName == sentinelListingName))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+
+        var extAvailable1 = new FoodListing
+        {
+            ProviderId = providerAlex.Id,
+            FoodName = sentinelListingName,
+            Description = "Charcoal-grilled kofta skewers with saffron basmati rice, tahini, and grilled vegetables packed in insulated foil trays.",
+            FoodCategory = FoodCategory.MeatAndPoultry,
+            Quantity = 45,
+            UnitOfMeasurement = "portions",
+            PreparationDate = now.AddHours(-1),
+            PickupDeadline = now.AddHours(9),
+            PickupAddress = "105 Corniche Road, Stanley, Alexandria",
+            StorageConditions = "Keep Warm (>63°C) or Refrigerated (0-4°C)",
+            Allergens = "Sesame (Tahini)",
+            ImageUrl = "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Available,
+            CreatedAt = DateTimeOffset.UtcNow.AddHours(-1)
+        };
+
+        var extAvailable2 = new FoodListing
+        {
+            ProviderId = provider2.Id,
+            FoodName = "Sealed Mineral Water & Natural Mango Juice Packs",
+            Description = "Unopened 500ml mineral water bottles and 100% natural mango juice cartons from a corporate conference surplus.",
+            FoodCategory = FoodCategory.Beverages,
+            Quantity = 120,
+            UnitOfMeasurement = "bottles",
+            PreparationDate = now.AddDays(-2),
+            PickupDeadline = now.AddDays(5),
+            PickupAddress = "15 El-Horreya St, Heliopolis, Cairo",
+            StorageConditions = "Cool & Dry Storage",
+            Allergens = "None",
+            ImageUrl = "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Available,
+            CreatedAt = DateTimeOffset.UtcNow.AddHours(-4)
+        };
+
+        var extAvailable3 = new FoodListing
+        {
+            ProviderId = providerAlex.Id,
+            FoodName = "Canned Fava Beans, Lentils & Tomato Paste Cases",
+            Description = "Factory-sealed pantry cases of fava beans, red lentils, and tomato paste with 10+ months shelf life remaining.",
+            FoodCategory = FoodCategory.CannedAndPackaged,
+            Quantity = 80,
+            UnitOfMeasurement = "cans",
+            PreparationDate = now.AddDays(-3),
+            PickupDeadline = now.AddDays(7),
+            PickupAddress = "105 Corniche Road, Stanley, Alexandria",
+            StorageConditions = "Dry Pantry (Room Temperature)",
+            Allergens = "None",
+            ImageUrl = "https://images.unsplash.com/photo-1584263347416-85a696b4eda7?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Available,
+            CreatedAt = DateTimeOffset.UtcNow.AddHours(-6)
+        };
+
+        var extAvailable4 = new FoodListing
+        {
+            ProviderId = provider1.Id,
+            FoodName = "Assorted Condiments, Olive Oil & Spice Packs",
+            Description = "Unopened catering packs of extra-virgin olive oil, balsamic vinegar, and Mediterranean herb blends.",
+            FoodCategory = FoodCategory.Other,
+            Quantity = 30,
+            UnitOfMeasurement = "packs",
+            PreparationDate = now.AddDays(-1),
+            PickupDeadline = now.AddDays(4),
+            PickupAddress = "42 Nile Corniche, Zamalek, Cairo",
+            StorageConditions = "Cool & Dry",
+            Allergens = "None",
+            ImageUrl = "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Available,
+            CreatedAt = DateTimeOffset.UtcNow.AddHours(-8)
+        };
+
+        // Reserved listings for active workflow states (Accepted & ReadyForPickup)
+        var extReservedAccepted = new FoodListing
+        {
+            ProviderId = provider1.Id,
+            FoodName = "Creamy Mushroom Risotto & Garlic Bread",
+            Description = "Freshly prepared arborio mushroom risotto with parmesan and toasted herb garlic bread.",
+            FoodCategory = FoodCategory.CookedMeals,
+            Quantity = 30,
+            UnitOfMeasurement = "portions",
+            PreparationDate = now.AddHours(-2),
+            PickupDeadline = now.AddHours(6),
+            PickupAddress = "42 Nile Corniche, Zamalek, Cairo",
+            StorageConditions = "Keep Warm (>63°C)",
+            Allergens = "Gluten, Dairy",
+            ImageUrl = "https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Reserved,
+            CreatedAt = DateTimeOffset.UtcNow.AddHours(-2)
+        };
+
+        var extReservedReady = new FoodListing
+        {
+            ProviderId = provider2.Id,
+            FoodName = "Whole-Wheat Baguettes & Honey Oat Muffins",
+            Description = "Boxed and labeled morning bakery assortment ready at the front pickup counter.",
+            FoodCategory = FoodCategory.BakeryAndPastry,
+            Quantity = 50,
+            UnitOfMeasurement = "items",
+            PreparationDate = now.AddHours(-4),
+            PickupDeadline = now.AddHours(5),
+            PickupAddress = "15 El-Horreya St, Heliopolis, Cairo",
+            StorageConditions = "Dry & Room Temperature",
+            Allergens = "Gluten, Eggs, Dairy",
+            ImageUrl = "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Reserved,
+            CreatedAt = DateTimeOffset.UtcNow.AddHours(-4)
+        };
+
+        // Completed listings for Impact & Stats + Mutual Reviews
+        var extCompleted1 = new FoodListing
+        {
+            ProviderId = providerAlex.Id,
+            FoodName = "Grilled Sea Bass & Herb Potato Trays",
+            Description = "Banquet surplus seafood trays packed in thermal boxes.",
+            FoodCategory = FoodCategory.MeatAndPoultry,
+            Quantity = 40,
+            UnitOfMeasurement = "portions",
+            PreparationDate = now.AddDays(-12),
+            PickupDeadline = now.AddDays(-11),
+            PickupAddress = "105 Corniche Road, Stanley, Alexandria",
+            StorageConditions = "Refrigerated (0-4°C)",
+            Allergens = "Fish",
+            ImageUrl = "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Completed,
+            CreatedAt = DateTimeOffset.UtcNow.AddDays(-12)
+        };
+
+        var extCompleted2 = new FoodListing
+        {
+            ProviderId = provider2.Id,
+            FoodName = "Fresh Seasonal Fruit Crates (Oranges & Apples)",
+            Description = "Sorted grade-A seasonal fruits from weekly supplier surplus.",
+            FoodCategory = FoodCategory.FreshProduce,
+            Quantity = 65,
+            UnitOfMeasurement = "kg",
+            PreparationDate = now.AddDays(-8),
+            PickupDeadline = now.AddDays(-7),
+            PickupAddress = "15 El-Horreya St, Heliopolis, Cairo",
+            StorageConditions = "Cool Storage (8-12°C)",
+            Allergens = "None",
+            ImageUrl = "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Completed,
+            CreatedAt = DateTimeOffset.UtcNow.AddDays(-8)
+        };
+
+        // Expired & ProblemReported listings for Admin & Provider testing
+        var extExpired = new FoodListing
+        {
+            ProviderId = provider1.Id,
+            FoodName = "Margherita & Pepperoni Wood-Fired Pizzas",
+            Description = "Evening restaurant surplus pizzas.",
+            FoodCategory = FoodCategory.CookedMeals,
+            Quantity = 18,
+            UnitOfMeasurement = "boxes",
+            PreparationDate = now.AddDays(-2),
+            PickupDeadline = now.AddDays(-1),
+            PickupAddress = "42 Nile Corniche, Zamalek, Cairo",
+            StorageConditions = "Room Temperature / Reheat",
+            Allergens = "Gluten, Dairy",
+            ImageUrl = "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Expired,
+            CreatedAt = DateTimeOffset.UtcNow.AddDays(-2)
+        };
+
+        var extProblemListing = new FoodListing
+        {
+            ProviderId = providerAlex.Id,
+            FoodName = "Breakfast Cheese & Croissant Platter",
+            Description = "Hotel breakfast buffet surplus platter.",
+            FoodCategory = FoodCategory.DairyAndEggs,
+            Quantity = 25,
+            UnitOfMeasurement = "portions",
+            PreparationDate = now.AddDays(-1),
+            PickupDeadline = now.AddHours(3),
+            PickupAddress = "105 Corniche Road, Stanley, Alexandria",
+            StorageConditions = "Refrigerated (0-4°C)",
+            Allergens = "Dairy, Gluten",
+            ImageUrl = "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80",
+            Status = FoodListingStatus.Reserved,
+            CreatedAt = DateTimeOffset.UtcNow.AddDays(-1)
+        };
+
+        context.FoodListings.AddRange(
+            extAvailable1, extAvailable2, extAvailable3, extAvailable4,
+            extReservedAccepted, extReservedReady,
+            extCompleted1, extCompleted2,
+            extExpired, extProblemListing);
+        await context.SaveChangesAsync();
+
+        // 3. Reservations covering Accepted, ReadyForPickup, Completed, Cancelled, Rejected, ProblemReported
+        var resAccepted = new Reservation
+        {
+            FoodListingId = extReservedAccepted.Id,
+            CharityId = charityGiza.Id,
+            RequestDate = DateTimeOffset.UtcNow.AddHours(-1),
+            PickupDateTime = now.AddHours(3),
+            ConfirmedLocation = "42 Nile Corniche, Zamalek, Cairo (Side Kitchen Gate)",
+            Status = ReservationStatus.Accepted
+        };
+
+        var resReady = new Reservation
+        {
+            FoodListingId = extReservedReady.Id,
+            CharityId = charity1.Id,
+            RequestDate = DateTimeOffset.UtcNow.AddHours(-3),
+            PickupDateTime = now.AddHours(2),
+            ConfirmedLocation = "15 El-Horreya St, Heliopolis, Cairo (Front Counter)",
+            Status = ReservationStatus.ReadyForPickup
+        };
+
+        var resCompleted1 = new Reservation
+        {
+            FoodListingId = extCompleted1.Id,
+            CharityId = charity2.Id,
+            RequestDate = DateTimeOffset.UtcNow.AddDays(-12),
+            PickupDateTime = now.AddDays(-11).AddHours(-3),
+            ConfirmedLocation = "105 Corniche Road, Stanley, Alexandria",
+            Status = ReservationStatus.Completed,
+            CompletedAt = DateTimeOffset.UtcNow.AddDays(-11)
+        };
+
+        var resCompleted2 = new Reservation
+        {
+            FoodListingId = extCompleted2.Id,
+            CharityId = charityGiza.Id,
+            RequestDate = DateTimeOffset.UtcNow.AddDays(-8),
+            PickupDateTime = now.AddDays(-7).AddHours(-2),
+            ConfirmedLocation = "15 El-Horreya St, Heliopolis, Cairo",
+            Status = ReservationStatus.Completed,
+            CompletedAt = DateTimeOffset.UtcNow.AddDays(-7)
+        };
+
+        var resCancelled = new Reservation
+        {
+            FoodListingId = extAvailable2.Id,
+            CharityId = charity2.Id,
+            RequestDate = DateTimeOffset.UtcNow.AddHours(-5),
+            Status = ReservationStatus.Cancelled,
+            CancellationReason = "Delivery van scheduled for maintenance; freeing listing for another charity."
+        };
+
+        var resRejected = new Reservation
+        {
+            FoodListingId = extAvailable3.Id,
+            CharityId = charity1.Id,
+            RequestDate = DateTimeOffset.UtcNow.AddHours(-6),
+            Status = ReservationStatus.Rejected,
+            CancellationReason = "Requested pickup time was outside warehouse operating hours."
+        };
+
+        var resProblem = new Reservation
+        {
+            FoodListingId = extProblemListing.Id,
+            CharityId = charityGiza.Id,
+            RequestDate = DateTimeOffset.UtcNow.AddDays(-1),
+            PickupDateTime = now.AddHours(-1),
+            ConfirmedLocation = "105 Corniche Road, Stanley, Alexandria",
+            Status = ReservationStatus.ProblemReported,
+            ProblemDescription = "Driver arrived at the confirmed pickup time but the rear loading gate was locked and nobody answered the contact phone."
+        };
+
+        context.Reservations.AddRange(
+            resAccepted, resReady, resCompleted1, resCompleted2,
+            resCancelled, resRejected, resProblem);
+        await context.SaveChangesAsync();
+
+        // 4. Reviews (including one reported review for Admin moderation testing)
+        context.Reviews.AddRange(
+            new Review
+            {
+                ReservationId = resCompleted1.Id,
+                ReviewerId = charity2.Id,
+                RevieweeId = providerAlex.Id,
+                Rating = 5,
+                Comment = "Freshly packed seafood trays, very generous portions and smooth handover at the Alexandria branch.",
+                CreatedAt = DateTimeOffset.UtcNow.AddDays(-11).AddHours(2)
+            },
+            new Review
+            {
+                ReservationId = resCompleted1.Id,
+                ReviewerId = providerAlex.Id,
+                RevieweeId = charity2.Id,
+                Rating = 5,
+                Comment = "St. Jude team was punctual and brought insulated coolers.",
+                CreatedAt = DateTimeOffset.UtcNow.AddDays(-11).AddHours(3)
+            },
+            new Review
+            {
+                ReservationId = resCompleted2.Id,
+                ReviewerId = charityGiza.Id,
+                RevieweeId = provider2.Id,
+                Rating = 4,
+                Comment = "Great fruit quality, a few crates needed extra sorting but overall wonderful contribution.",
+                IsReported = true,
+                ReportReason = "Provider requested review of crate condition note.",
+                CreatedAt = DateTimeOffset.UtcNow.AddDays(-7).AddHours(2)
+            }
+        );
+
+        // 5. Notifications across all roles
+        context.Notifications.AddRange(
+            new Notification
+            {
+                UserId = charityGiza.Id,
+                Title = "Reservation Accepted",
+                Message = "Bella Italia Ristorante accepted your reservation for 'Creamy Mushroom Risotto & Garlic Bread'.",
+                RelatedEntityId = $"reservation:{resAccepted.Id}",
+                IsRead = false,
+                CreatedAt = DateTimeOffset.UtcNow.AddMinutes(-45)
+            },
+            new Notification
+            {
+                UserId = charity1.Id,
+                Title = "Food Ready for Pickup!",
+                Message = "Artisan Bread & Pastry Co. marked 'Whole-Wheat Baguettes & Honey Oat Muffins' as Ready for Pickup.",
+                RelatedEntityId = $"reservation:{resReady.Id}",
+                IsRead = false,
+                CreatedAt = DateTimeOffset.UtcNow.AddMinutes(-20)
+            },
+            new Notification
+            {
+                UserId = providerAlex.Id,
+                Title = "Pickup Problem Reported",
+                Message = "Giza Community Kitchen & Relief reported a pickup issue for 'Breakfast Cheese & Croissant Platter'.",
+                RelatedEntityId = $"reservation:{resProblem.Id}",
+                IsRead = false,
+                CreatedAt = DateTimeOffset.UtcNow.AddMinutes(-15)
+            }
+        );
+
+        // 6. AuditLogs for Admin Suite testing
+        context.AuditLogs.AddRange(
+            new AuditLog
+            {
+                AdminId = adminUser.Id,
+                Action = "VerificationApproved",
+                TargetEntity = "ApplicationUser",
+                TargetId = providerAlex.Id,
+                Details = "Verified Mediterranean Coast Catering license and food safety certificate.",
+                Timestamp = DateTimeOffset.UtcNow.AddDays(-24)
+            },
+            new AuditLog
+            {
+                AdminId = adminUser.Id,
+                Action = "UserSuspended",
+                TargetEntity = "ApplicationUser",
+                TargetId = suspendedUser.Id,
+                Details = "Suspended Downtown Express Kitchen pending hygiene inspection renewal.",
+                Timestamp = DateTimeOffset.UtcNow.AddDays(-10)
+            },
+            new AuditLog
+            {
+                AdminId = adminUser.Id,
+                Action = "VerificationApproved",
+                TargetEntity = "ApplicationUser",
+                TargetId = charityGiza.Id,
+                Details = "Approved Giza Community Kitchen & Relief NGO registration.",
+                Timestamp = DateTimeOffset.UtcNow.AddDays(-19)
+            }
+        );
+
+        await context.SaveChangesAsync();
     }
 }

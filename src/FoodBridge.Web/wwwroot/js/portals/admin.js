@@ -100,7 +100,15 @@ async function verifyOrganization(userId, isApproved) {
         ? (isAr ? 'هل تريد اعتماد وتوثيق هذه المنظمة رسمياً؟' : 'Approve and verify this organization?')
         : (isAr ? 'هل تريد رفض طلب الاعتماد وتجميد هذا الحساب لمنع دخوله المنصة؟' : 'Reject verification and suspend this account?');
 
-    if (!confirm(confirmPrompt)) return;
+    const confirmed = await showConfirmDialog({
+        title: isApproved
+            ? (isAr ? 'اعتماد وتوثيق المنظمة' : 'Approve Organization')
+            : (isAr ? 'رفض طلب الاعتماد' : 'Reject Verification'),
+        message: confirmPrompt,
+        confirmText: isApproved ? (isAr ? 'اعتماد وتوثيق' : 'Approve') : (isAr ? 'رفض وتجميد' : 'Reject & Suspend'),
+        variant: isApproved ? 'emerald' : 'danger'
+    });
+    if (!confirmed) return;
 
     try {
         const res = await fetch(`${API_BASE}/admin/users/${userId}/verify?approve=${isApproved}`, {
@@ -241,12 +249,24 @@ async function setUserStatus(userId, suspend) {
     const isAr = currentLang === 'ar';
     let reason = '';
     if (suspend) {
-        reason = prompt(isAr 
-            ? 'يرجى كتابة سبب تعليق الحساب (سيظهر للمستخدم عند محاولة تسجيل الدخول):' 
-            : 'Enter suspension reason (will be displayed to the user when logging in):');
+        reason = await showPromptDialog({
+            title: isAr ? 'تعليق الحساب' : 'Suspend Account',
+            message: isAr
+                ? 'يرجى كتابة سبب تعليق الحساب (سيظهر للمستخدم عند محاولة تسجيل الدخول):'
+                : 'Enter suspension reason (will be displayed to the user when logging in):',
+            placeholder: isAr ? 'اكتب سبب التعليق...' : 'Enter suspension reason...',
+            confirmText: isAr ? 'تعليق الحساب' : 'Suspend Account',
+            variant: 'danger'
+        });
         if (reason === null) return;
     } else {
-        if (!confirm(isAr ? 'هل أنت متأكد من إعادة تفعيل هذا الحساب وإلغاء قفله الأمني؟' : 'Reactivate this account and unlock password attempts?')) return;
+        const confirmed = await showConfirmDialog({
+            title: isAr ? 'إعادة تفعيل الحساب' : 'Reactivate Account',
+            message: isAr ? 'هل أنت متأكد من إعادة تفعيل هذا الحساب وإلغاء قفله الأمني؟' : 'Reactivate this account and unlock password attempts?',
+            confirmText: isAr ? 'إعادة التفعيل' : 'Reactivate',
+            variant: 'emerald'
+        });
+        if (!confirmed) return;
     }
 
     try {
@@ -402,7 +422,13 @@ async function loadAdminModeration() {
 
 async function removeListingByAdmin(id) {
     const isAr = currentLang === 'ar';
-    const reason = prompt(isAr ? 'يرجى كتابة سبب الحذف الإداري للتبرع:' : 'Specify administrative removal reason:');
+    const reason = await showPromptDialog({
+        title: isAr ? 'حذف التبرع إدارياً' : 'Remove Listing',
+        message: isAr ? 'يرجى كتابة سبب الحذف الإداري للتبرع:' : 'Specify administrative removal reason:',
+        placeholder: isAr ? 'اكتب سبب الحذف...' : 'Enter removal reason...',
+        confirmText: isAr ? 'حذف التبرع' : 'Remove Listing',
+        variant: 'danger'
+    });
     if (!reason) return;
     try {
         const res = await fetch(`${API_BASE}/admin/listings/${id}/remove`, {
@@ -425,7 +451,13 @@ async function removeListingByAdmin(id) {
 
 async function removeReviewByAdmin(id) {
     const isAr = currentLang === 'ar';
-    const reason = prompt(isAr ? 'يرجى كتابة سبب حذف هذا التقييم:' : 'Specify administrative review deletion reason:');
+    const reason = await showPromptDialog({
+        title: isAr ? 'حذف التقييم إدارياً' : 'Remove Review',
+        message: isAr ? 'يرجى كتابة سبب حذف هذا التقييم:' : 'Specify administrative review deletion reason:',
+        placeholder: isAr ? 'اكتب سبب الحذف...' : 'Enter deletion reason...',
+        confirmText: isAr ? 'حذف التقييم' : 'Remove Review',
+        variant: 'danger'
+    });
     if (!reason) return;
     try {
         const res = await fetch(`${API_BASE}/admin/reviews/${id}/remove`, {
@@ -448,7 +480,13 @@ async function removeReviewByAdmin(id) {
 
 async function resolveProblemByAdmin(id) {
     const isAr = currentLang === 'ar';
-    const notes = prompt(isAr ? 'يرجى إدخال ملاحظات وقرار حل هذا النزاع:' : 'Enter resolution notes for this problem dispute:');
+    const notes = await showPromptDialog({
+        title: isAr ? 'حل نزاع الاستلام' : 'Resolve Pickup Dispute',
+        message: isAr ? 'يرجى إدخال ملاحظات وقرار حل هذا النزاع:' : 'Enter resolution notes for this problem dispute:',
+        placeholder: isAr ? 'اكتب ملاحظات الحل...' : 'Enter resolution notes...',
+        confirmText: isAr ? 'تأكيد الحل' : 'Mark Resolved',
+        variant: 'emerald'
+    });
     if (!notes) return;
     try {
         const res = await fetch(`${API_BASE}/admin/problems/${id}/resolve`, {

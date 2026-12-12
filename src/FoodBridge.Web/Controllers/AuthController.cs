@@ -55,7 +55,7 @@ public class AuthController : ControllerBase
             {
                 var parts = result.Error.Split("||");
                 var reason = parts.Length > 1 ? parts[1] : "تم تعليق الحساب لمخالفة معايير وسياسات المنصة.";
-                var supportEmail = parts.Length > 2 ? parts[2] : "ahlawy.ahmed25@gmail.com";
+                var supportEmail = parts.Length > 2 ? parts[2] : "support@gmail.com";
                 var fullName = parts.Length > 3 ? parts[3] : "";
                 var organizationName = parts.Length > 4 ? parts[4] : "";
                 var suspendedAt = parts.Length > 5 ? parts[5] : "";

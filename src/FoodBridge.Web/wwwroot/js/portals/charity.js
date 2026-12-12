@@ -118,7 +118,16 @@ async function loadCharityReservations() {
 }
 
 async function markReservationCompleted(id) {
-    if (!confirm('Confirm that your team has collected and verified this food donation?')) return;
+    const isAr = currentLang === 'ar';
+    const confirmed = await showConfirmDialog({
+        title: isAr ? 'تأكيد استلام التبرع' : 'Confirm Donation Collection',
+        message: isAr
+            ? 'هل تؤكد أن فريقك استلم هذا التبرع الغذائي وتحقق منه؟'
+            : 'Confirm that your team has collected and verified this food donation?',
+        confirmText: isAr ? 'تأكيد الاستلام' : 'Confirm Collection',
+        variant: 'emerald'
+    });
+    if (!confirmed) return;
     try {
         const res = await fetch(`${API_BASE}/reservations/${id}/complete`, {
             method: 'POST',
@@ -142,7 +151,14 @@ async function markReservationCompleted(id) {
 }
 
 async function cancelReservation(id) {
-    const reason = prompt('Please specify a cancellation reason:');
+    const isAr = currentLang === 'ar';
+    const reason = await showPromptDialog({
+        title: isAr ? 'إلغاء الحجز' : 'Cancel Reservation',
+        message: isAr ? 'يرجى توضيح سبب إلغاء الحجز:' : 'Please specify a cancellation reason:',
+        placeholder: isAr ? 'اكتب سبب الإلغاء...' : 'Enter cancellation reason...',
+        confirmText: isAr ? 'تأكيد الإلغاء' : 'Cancel Reservation',
+        variant: 'danger'
+    });
     if (!reason) return;
 
     try {

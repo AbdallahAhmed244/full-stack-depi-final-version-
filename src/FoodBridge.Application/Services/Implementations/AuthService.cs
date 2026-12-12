@@ -170,7 +170,7 @@ public class AuthService : IAuthService
             }
 
             var cleanReason = suspensionReason.Replace("||", " - ");
-            var supportEmail = "ahlawy.ahmed25@gmail.com";
+            var supportEmail = "support@gmail.com";
             var suspendedAt = audit?.Timestamp.ToString("o") ?? DateTimeOffset.UtcNow.ToString("o");
 
             return Result<AuthResponseDto>.Failure($"SUSPENDED||{cleanReason}||{supportEmail}||{user.FullName}||{user.OrganizationName}||{suspendedAt}");

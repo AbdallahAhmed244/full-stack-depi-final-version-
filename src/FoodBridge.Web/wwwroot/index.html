@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FoodBridge Platform — Food Surplus Management & Charity Redistribution</title>
 
+    <!-- Site Favicons (FoodBridge Brand Seedling Logo) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="theme-color" content="#059669">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -245,10 +254,10 @@
                                 FoodBridge connects restaurants, hotels, and bakeries with verified charities — turning daily food surplus into life-changing meals for thousands in need.
                             </p>
                             <div class="scroll-reveal delay-400 flex flex-wrap gap-4">
-                                <button onclick="openAuthModal('reg-provider')" class="btn-glow btn-sheen px-7 py-3.5 rounded-2xl font-bold bg-white text-emerald-900 hover:bg-emerald-50 shadow-xl shadow-emerald-950/40 transition-all duration-300 hover:scale-105 active:scale-95 text-sm flex items-center group">
+                                <button onclick="openRegisterPage('provider')" class="btn-glow btn-sheen px-7 py-3.5 rounded-2xl font-bold bg-white text-emerald-900 hover:bg-emerald-50 shadow-xl shadow-emerald-950/40 transition-all duration-300 hover:scale-105 active:scale-95 text-sm flex items-center group">
                                     <i class="fa-solid fa-user-plus mr-2 text-emerald-600 group-hover:scale-125 transition-transform"></i> <span data-i18n="joinFree">Join FoodBridge — Free</span>
                                 </button>
-                                <button onclick="openAuthModal('login')" class="btn-glow btn-sheen px-7 py-3.5 rounded-2xl font-bold bg-emerald-600/50 hover:bg-emerald-600/70 text-white border border-emerald-400/40 backdrop-blur-sm shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 text-sm flex items-center group">
+                                <button onclick="openSignInPage()" class="btn-glow btn-sheen px-7 py-3.5 rounded-2xl font-bold bg-emerald-600/50 hover:bg-emerald-600/70 text-white border border-emerald-400/40 backdrop-blur-sm shadow-lg transition-all duration-300 hover:scale-105 active:scale-95 text-sm flex items-center group">
                                     <i class="fa-solid fa-right-to-bracket mr-2 text-emerald-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform"></i> <span data-i18n="signIn">Sign In</span>
                                 </button>
                                 <button onclick="navigateTo('explore')" class="px-7 py-3.5 rounded-2xl font-bold bg-transparent hover:bg-white/10 text-emerald-200 border border-emerald-400/30 transition-all duration-300 hover:scale-105 active:scale-95 text-sm flex items-center group">
@@ -374,7 +383,7 @@
                                         <li class="flex items-center group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform delay-100"><i class="fa-solid fa-circle-check text-amber-500 mr-2.5 text-sm"></i> <span data-i18n="pFeature3">Confirm exact pickup location and time</span></li>
                                         <li class="flex items-center group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform delay-150"><i class="fa-solid fa-circle-check text-amber-500 mr-2.5 text-sm"></i> <span data-i18n="pFeature4">Track donation history and impact stats</span></li>
                                     </ul>
-                                    <button onclick="openAuthModal('register')" class="btn-glow btn-sheen mt-6 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95">
+                                    <button onclick="openRegisterPage('provider')" class="btn-glow btn-sheen mt-6 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95">
                                         <span data-i18n="registerAsProvider">Register as Provider</span> <i class="fa-solid fa-arrow-right ml-1"></i>
                                     </button>
                                 </div>
@@ -395,7 +404,7 @@
                                         <li class="flex items-center group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform delay-100"><i class="fa-solid fa-circle-check text-emerald-500 mr-2.5 text-sm"></i> <span data-i18n="cFeature3">Receive real-time notifications via SignalR</span></li>
                                         <li class="flex items-center group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform delay-150"><i class="fa-solid fa-circle-check text-emerald-500 mr-2.5 text-sm"></i> <span data-i18n="cFeature4">Track food received and submit partner reviews</span></li>
                                     </ul>
-                                    <button onclick="openAuthModal('register')" class="btn-glow btn-sheen mt-6 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95">
+                                    <button onclick="openRegisterPage('charity')" class="btn-glow btn-sheen mt-6 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95">
                                         <span data-i18n="registerAsCharity">Register as Charity</span> <i class="fa-solid fa-arrow-right ml-1"></i>
                                     </button>
                                 </div>
@@ -455,14 +464,14 @@
                     <h2 class="font-heading text-3xl sm:text-4xl font-extrabold text-white mb-4" data-i18n="ctaHeading">Ready to Make an Impact?</h2>
                     <p class="text-emerald-100 text-lg mb-8" data-i18n="ctaSubtitle">Join FoodBridge today — registration is free, fast, and fully verified.</p>
                     <div class="flex flex-wrap justify-center gap-4">
-                        <button onclick="openAuthModal('register')" class="btn-glow px-8 py-4 rounded-2xl font-bold bg-white text-emerald-900 hover:bg-emerald-50 shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 text-base">
+                        <button onclick="openRegisterPage('provider')" class="btn-glow px-8 py-4 rounded-2xl font-bold bg-white text-emerald-900 hover:bg-emerald-50 shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 text-base">
                             <i class="fa-solid fa-user-plus mr-2 text-emerald-600"></i> <span data-i18n="createFreeAccount">Create Free Account</span>
                         </button>
-                        <button onclick="openAuthModal('login')" class="btn-glow px-8 py-4 rounded-2xl font-bold bg-emerald-600/40 hover:bg-emerald-600/60 text-white border border-emerald-400/40 transition-all duration-300 hover:scale-105 active:scale-95 text-base">
+                        <button onclick="openSignInPage()" class="btn-glow px-8 py-4 rounded-2xl font-bold bg-emerald-600/40 hover:bg-emerald-600/60 text-white border border-emerald-400/40 transition-all duration-300 hover:scale-105 active:scale-95 text-base">
                             <i class="fa-solid fa-right-to-bracket mr-2 text-emerald-300"></i> <span data-i18n="signIn">Sign In</span>
                         </button>
                     </div>
-                    <p class="text-emerald-200/70 text-xs mt-6"><span data-i18n="alreadyHaveAccount">Already have an account?</span> <button onclick="openAuthModal('login')" class="underline hover:text-white transition" data-i18n="signInHere">Sign in here</button></p>
+                    <p class="text-emerald-200/70 text-xs mt-6"><span data-i18n="alreadyHaveAccount">Already have an account?</span> <button onclick="openSignInPage()" class="underline hover:text-white transition" data-i18n="signInHere">Sign in here</button></p>
                 </div>
             </div>
 
@@ -583,16 +592,16 @@
                     <div class="flex flex-col items-center md:items-start text-xs space-y-1">
                         <div class="flex flex-wrap items-center justify-center gap-1.5" data-i18n="footerSupportContact">
                             <span>للدعم تواصل عن طريق الإيميل:</span>
-                            <a href="mailto:ahlawy.ahmed25@gmail.com" class="text-emerald-400 font-semibold hover:underline inline-flex items-center">
-                                <i class="fa-solid fa-envelope ml-1 text-emerald-500"></i> ahlawy.ahmed25@gmail.com
+                            <a href="mailto:support@gmail.com" class="text-emerald-400 font-semibold hover:underline inline-flex items-center">
+                                <i class="fa-solid fa-envelope ml-1 text-emerald-500"></i> support@gmail.com
                             </a>
                             <span class="text-slate-500">(أو الافتراضي: <a href="mailto:support@foodbridge.com" class="text-slate-300 hover:underline">support@foodbridge.com</a>)</span>
                         </div>
                         <div class="text-[11px] text-slate-500" data-i18n="footerArch">
-                            تم التطوير بواسطة Abdallah Sharaf
+                            تم التطوير بواسطة AOPS Team
                         </div>
                     </div>
-                    <div class="text-xs" data-i18n="copyright">© 2026 FoodBridge • Developed by Abdallah Sharaf. All rights reserved.</div>
+                    <div class="text-xs" data-i18n="copyright">© 2026 FoodBridge • Developed by AOPS Team. All rights reserved.</div>
                 </div>
             </footer>
         </section>
@@ -1225,8 +1234,8 @@
                             </div>
                             <div>
                                 <div class="text-[11px] text-slate-400">البريد الإلكتروني المباشر للدعم:</div>
-                                <a id="pageSupportEmailLink" href="mailto:ahlawy.ahmed25@gmail.com" class="text-sm sm:text-base font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-                                    ahlawy.ahmed25@gmail.com
+                                <a id="pageSupportEmailLink" href="mailto:support@gmail.com" class="text-sm sm:text-base font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                    support@gmail.com
                                 </a>
                             </div>
                         </div>
@@ -1235,7 +1244,7 @@
                                 <i class="fa-solid fa-copy"></i>
                                 <span>نسخ البريد</span>
                             </button>
-                            <a id="pageBtnEmailSupport" href="mailto:ahlawy.ahmed25@gmail.com?subject=FoodBridge%20Account%20Suspension%20Appeal" class="flex-1 sm:flex-initial px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <a id="pageBtnEmailSupport" href="mailto:support@gmail.com?subject=FoodBridge%20Account%20Suspension%20Appeal" class="flex-1 sm:flex-initial px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center justify-center gap-1.5 shadow-sm">
                                 <i class="fa-solid fa-paper-plane"></i>
                                 <span>مراسلة الدعم الآن</span>
                             </a>
@@ -1255,6 +1264,160 @@
             </div>
         </section>
 
+        <!-- Dedicated Sign In Page -->
+        <section id="view-signin" class="hidden py-12 px-4 sm:px-6 lg:px-8 max-w-md mx-auto min-h-[75vh] flex items-center justify-center">
+            <div class="w-full bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-700 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shadow-xs">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                        </div>
+                        <div>
+                            <h1 id="signInPageTitle" class="font-heading font-bold text-xl text-slate-900 dark:text-white" data-i18n="authSignInTitle">Sign In to FoodBridge</h1>
+                            <p id="signInPageSubtitle" class="text-xs text-slate-500 dark:text-slate-400" data-i18n="signInPageSubtitle">Access your FoodBridge account</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="handleSignInBack()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold flex items-center gap-1 transition" title="Back">
+                        <i class="fa-solid fa-arrow-left rtl:fa-arrow-right"></i>
+                        <span data-i18n="backBtn">Back</span>
+                    </button>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="labelEmail">Email Address</label>
+                        <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5" data-i18n="labelPassword">Password</label>
+                        <input type="password" id="loginPassword" required class="w-full px-3.5 py-2.5 rounded-xl text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span data-i18n="signIn">Sign In</span>
+                    </button>
+                </form>
+
+                <div id="signInRegisterFooter" class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+                    <span data-i18n="dontHaveAccount">Don't have an account?</span>
+                    <button type="button" onclick="openRegisterPage('provider')" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline ml-1 rtl:mr-1" data-i18n="createAccountLink">Create an account</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dedicated Register Page -->
+        <section id="view-register" class="hidden py-12 px-4 sm:px-6 lg:px-8 max-w-lg mx-auto min-h-[75vh] flex items-center justify-center">
+            <div class="w-full bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-700 relative overflow-hidden">
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shadow-xs">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <div>
+                            <h1 id="registerPageTitle" class="font-heading font-bold text-xl text-slate-900 dark:text-white" data-i18n="registerPageTitle">Create a FoodBridge Account</h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="registerPageSubtitle">Join as a Food Provider or Charitable Organization</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="navigateTo('landing')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold flex items-center gap-1 transition" title="Back">
+                        <i class="fa-solid fa-arrow-left rtl:fa-arrow-right"></i>
+                        <span data-i18n="backBtn">Back</span>
+                    </button>
+                </div>
+
+                <div id="registerTabsContainer" class="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl text-xs font-semibold mb-6">
+                    <button type="button" onclick="setRegisterTab('provider')" id="rtab-provider" class="py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm transition" data-i18n="providerTab">Provider</button>
+                    <button type="button" onclick="setRegisterTab('charity')" id="rtab-charity" class="py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" data-i18n="charityTab">Charity</button>
+                </div>
+
+                <form id="regProviderForm" onsubmit="handleRegisterProviderSubmit(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelPContactName">Contact Full Name *</label>
+                        <input type="text" id="regPFullName" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelPBusinessName">Business / Restaurant Name *</label>
+                        <input type="text" id="regPOrgName" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelPProviderType">Provider Type *</label>
+                            <select id="regPSpecificType" required class="w-full px-2.5 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="Restaurant" data-i18n="provRestaurant">Restaurant</option>
+                                <option value="Bakery" data-i18n="provBakery">Bakery</option>
+                                <option value="Hotel" data-i18n="provHotel">Hotel</option>
+                                <option value="Catering Company" data-i18n="provCatering">Catering Company</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelPWorkEmail">Work Email *</label>
+                            <input type="email" id="regPEmail" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelPBusinessAddress">Business Address *</label>
+                        <input type="text" id="regPAddress" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelPasswordMin">Password *</label>
+                        <input type="password" id="regPPassword" required minlength="8" placeholder="Min. 8 characters" data-i18n-placeholder="passwordMinPlaceholder" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelConfirmPassword">Confirm Password *</label>
+                        <input type="password" id="regPConfirmPassword" required minlength="8" placeholder="Re-enter password" data-i18n-placeholder="confirmPasswordPlaceholder" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow text-sm transition flex items-center justify-center"><i class="fa-solid fa-user-plus mr-2 rtl:ml-2"></i> <span data-i18n="createProviderBtn">Create Provider Account</span></button>
+                </form>
+
+                <form id="regCharityForm" onsubmit="handleRegisterCharitySubmit(event)" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelCDirectorName">Director Full Name *</label>
+                        <input type="text" id="regCFullName" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelCCharityName">Charity Organization Name *</label>
+                        <input type="text" id="regCOrgName" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelCCharityType">Charity Type *</label>
+                            <select id="regCSpecificType" required class="w-full px-2.5 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="Food Bank" data-i18n="charityFoodBank">Food Bank</option>
+                                <option value="Shelter" data-i18n="charityShelter">Shelter</option>
+                                <option value="Community Kitchen" data-i18n="charityCommunityKitchen">Community Kitchen</option>
+                                <option value="Youth Center" data-i18n="charityYouthCenter">Youth Center</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelCOfficialEmail">Official Email *</label>
+                            <input type="email" id="regCEmail" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelCCommunitiesServed">Target Communities Served *</label>
+                        <textarea id="regCCommunity" required rows="2" placeholder="e.g. Underprivileged families, refugees, and elderly..." data-i18n-placeholder="communitiesPlaceholder" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelCHqAddress">Headquarters Address *</label>
+                        <input type="text" id="regCAddress" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelPasswordMin">Password *</label>
+                        <input type="password" id="regCPassword" required minlength="8" placeholder="Min. 8 characters" data-i18n-placeholder="passwordMinPlaceholder" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelConfirmPassword">Confirm Password *</label>
+                        <input type="password" id="regCConfirmPassword" required minlength="8" placeholder="Re-enter password" data-i18n-placeholder="confirmPasswordPlaceholder" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow text-sm transition flex items-center justify-center"><i class="fa-solid fa-heart mr-2 rtl:ml-2"></i> <span data-i18n="createCharityBtn">Create Charity Account</span></button>
+                </form>
+
+                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+                    <span data-i18n="alreadyHaveAccount">Already have an account?</span>
+                    <button type="button" onclick="openSignInPage()" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline ml-1 rtl:mr-1" data-i18n="signInHere">Sign in here</button>
+                </div>
+            </div>
+        </section>
+
     </main>
 
 <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-auto py-8">
@@ -1267,10 +1430,10 @@
                 <span data-i18n="footerTagline">— Connecting Food Providers with Charities</span>
             </div>
             <div class="text-center" data-i18n="footerArch">
-                Developed by Abdallah Sharaf using ASP.NET Core &amp; Clean Architecture (Domain, Application, Infrastructure, Web API)
+                Developed by AOPS Team using ASP.NET Core &amp; Clean Architecture (Domain, Application, Infrastructure, Web API)
             </div>
             <div class="font-medium" data-i18n="copyright">
-                © 2026 FoodBridge • Developed by Abdallah Sharaf. All rights reserved.
+                © 2026 FoodBridge • Developed by AOPS Team. All rights reserved.
             </div>
         </div>
     </footer>
@@ -1509,117 +1672,6 @@
                     <button type="button" onclick="closeReportProblemModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100" data-i18n="cancel">Cancel</button>
                     <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow" data-i18n="submitReport">Submit Report</button>
                 </div>
-            </form>
-        </div>
-    </div>
-
-<div id="authModal" class="hidden fixed inset-0 z-[70] overflow-y-auto bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="modal-card-animated bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-700">
-            <div class="flex items-center justify-between mb-4">
-                <h3 id="authModalTitle" class="font-heading font-bold text-xl text-slate-900 dark:text-white" data-i18n="authSignInTitle">Sign In to FoodBridge</h3>
-                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div id="authModalTabsContainer" class="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl text-xs font-semibold mb-6">
-                <button onclick="setAuthTab('login')" id="atab-login" class="py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm transition" data-i18n="signInTab">Sign In</button>
-                <button onclick="setAuthTab('reg-provider')" id="atab-reg-provider" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" data-i18n="providerTab">Provider</button>
-                <button onclick="setAuthTab('reg-charity')" id="atab-reg-charity" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" data-i18n="charityTab">Charity</button>
-            </div>
-
-            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelEmail">Email Address</label>
-                    <input type="email" id="loginEmail" required class="w-full px-3.5 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" data-i18n="labelPassword">Password</label>
-                    <input type="password" id="loginPassword" required class="w-full px-3.5 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow text-sm transition flex items-center justify-center"><i class="fa-solid fa-right-to-bracket mr-2"></i> <span data-i18n="signIn">Sign In</span></button>
-            </form>
-
-<form id="regProviderForm" onsubmit="handleRegisterProviderSubmit(event)" class="hidden space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelPContactName">Contact Full Name *</label>
-                    <input type="text" id="regPFullName" required class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelPBusinessName">Business / Restaurant Name *</label>
-                    <input type="text" id="regPOrgName" required class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelPProviderType">Provider Type *</label>
-                        <select id="regPSpecificType" required class="w-full px-2.5 py-1.5 rounded-xl text-xs border border-slate-200">
-                            <option value="Restaurant" data-i18n="provRestaurant">Restaurant</option>
-                            <option value="Bakery" data-i18n="provBakery">Bakery</option>
-                            <option value="Hotel" data-i18n="provHotel">Hotel</option>
-                            <option value="Catering Company" data-i18n="provCatering">Catering Company</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelPWorkEmail">Work Email *</label>
-                        <input type="email" id="regPEmail" required class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelPBusinessAddress">Business Address *</label>
-                    <input type="text" id="regPAddress" required class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelPasswordMin">Password *</label>
-                    <input type="password" id="regPPassword" required minlength="8" placeholder="Min. 8 characters" data-i18n-placeholder="passwordMinPlaceholder" class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelConfirmPassword">Confirm Password *</label>
-                    <input type="password" id="regPConfirmPassword" required minlength="8" placeholder="Re-enter password" data-i18n-placeholder="confirmPasswordPlaceholder" class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow text-sm transition flex items-center justify-center"><i class="fa-solid fa-user-plus mr-2"></i> <span data-i18n="createProviderBtn">Create Provider Account</span></button>
-            </form>
-
-<form id="regCharityForm" onsubmit="handleRegisterCharitySubmit(event)" class="hidden space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelCDirectorName">Director Full Name *</label>
-                    <input type="text" id="regCFullName" required class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelCCharityName">Charity Organization Name *</label>
-                    <input type="text" id="regCOrgName" required class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelCCharityType">Charity Type *</label>
-                        <select id="regCSpecificType" required class="w-full px-2.5 py-1.5 rounded-xl text-xs border border-slate-200">
-                            <option value="Food Bank" data-i18n="charityFoodBank">Food Bank</option>
-                            <option value="Shelter" data-i18n="charityShelter">Shelter</option>
-                            <option value="Community Kitchen" data-i18n="charityCommunityKitchen">Community Kitchen</option>
-                            <option value="Youth Center" data-i18n="charityYouthCenter">Youth Center</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelCOfficialEmail">Official Email *</label>
-                        <input type="email" id="regCEmail" required class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelCCommunitiesServed">Target Communities Served *</label>
-                    <textarea id="regCCommunity" required rows="2" placeholder="e.g. Underprivileged families, refugees, and elderly..." data-i18n-placeholder="communitiesPlaceholder" class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200"></textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelCHqAddress">Headquarters Address *</label>
-                    <input type="text" id="regCAddress" required class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelPasswordMin">Password *</label>
-                    <input type="password" id="regCPassword" required minlength="8" placeholder="Min. 8 characters" data-i18n-placeholder="passwordMinPlaceholder" class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" data-i18n="labelConfirmPassword">Confirm Password *</label>
-                    <input type="password" id="regCConfirmPassword" required minlength="8" placeholder="Re-enter password" data-i18n-placeholder="confirmPasswordPlaceholder" class="w-full px-3 py-1.5 rounded-xl text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow text-sm transition flex items-center justify-center"><i class="fa-solid fa-heart mr-2"></i> <span data-i18n="createCharityBtn">Create Charity Account</span></button>
             </form>
         </div>
     </div>
@@ -2090,8 +2142,8 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-t border-rose-200/60 dark:border-rose-900/40 pt-2.5">
                         <span class="text-slate-500 dark:text-slate-400 font-semibold" data-i18n="supportEmailLabel">البريد الإلكتروني للتواصل والدعم:</span>
                         <div class="flex items-center space-x-2 rtl:space-x-reverse">
-                            <a id="suspendedSupportEmailLink" href="mailto:ahlawy.ahmed25@gmail.com" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-                                ahlawy.ahmed25@gmail.com
+                            <a id="suspendedSupportEmailLink" href="mailto:support@gmail.com" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                support@gmail.com
                             </a>
                             <button onclick="copySupportEmail()" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition" title="نسخ البريد">
                                 <i class="fa-solid fa-copy"></i>
@@ -2107,7 +2159,7 @@
 
                 <!-- Actions -->
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <a id="btnContactSupportEmail" href="mailto:ahlawy.ahmed25@gmail.com?subject=FoodBridge%20Account%20Suspension%20Appeal" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-lg shadow-rose-600/25 flex items-center justify-center font-heading">
+                    <a id="btnContactSupportEmail" href="mailto:support@gmail.com?subject=FoodBridge%20Account%20Suspension%20Appeal" class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-lg shadow-rose-600/25 flex items-center justify-center font-heading">
                         <i class="fa-solid fa-envelope mr-2 rtl:ml-2"></i>
                         <span data-i18n="btnEmailSupport">مراسلة الدعم الفني الآن</span>
                     </a>
@@ -2149,20 +2201,47 @@
         </button>
     </div>
 
+<div id="appDialogModal" class="hidden fixed inset-0 z-[85] overflow-y-auto bg-slate-900/60 dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-card-animated bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 relative">
+        <div class="flex items-start gap-3.5 mb-4">
+            <div id="appDialogIconWrap" class="w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0 shadow-xs">
+                <i id="appDialogIcon" class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <h3 id="appDialogTitle" class="font-heading font-bold text-lg text-slate-900 dark:text-white leading-snug">Confirm Action</h3>
+                <p id="appDialogMessage" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+            <button type="button" id="appDialogCloseBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition p-1">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+        </div>
+
+        <div id="appDialogInputContainer" class="hidden mb-4">
+            <textarea id="appDialogInput" rows="3" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"></textarea>
+            <p id="appDialogError" class="hidden text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-700/80">
+            <button type="button" id="appDialogCancelBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+            <button type="button" id="appDialogConfirmBtn" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">Confirm</button>
+        </div>
+    </div>
+</div>
+
 <div id="toastContainer" class="fixed bottom-16 sm:bottom-4 right-4 z-[90] flex flex-col space-y-2 pointer-events-none"></div>
 
 <script src="/js/config.js?v=3.5"></script>
-<script src="/js/i18n.js?v=4.0"></script>
+<script src="/js/i18n.js?v=4.4"></script>
 <script src="/js/theme.js?v=3.5"></script>
 <script src="/js/animations.js?v=3.5"></script>
-<script src="/js/ui.js?v=3.5"></script>
-<script src="/js/auth.js?v=3.5"></script>
-<script src="/js/signalr-client.js?v=3.5"></script>
+<script src="/js/ui.js?v=4.4"></script>
+<script src="/js/auth.js?v=4.4"></script>
+<script src="/js/signalr-client.js?v=4.4"></script>
 <script src="/js/maintenance.js?v=3.5"></script>
 <script src="/js/portals/explore.js?v=3.5"></script>
-<script src="/js/portals/provider.js?v=3.5"></script>
-<script src="/js/portals/charity.js?v=3.5"></script>
-<script src="/js/portals/admin.js?v=4.0"></script>
+<script src="/js/portals/provider.js?v=4.3"></script>
+<script src="/js/portals/charity.js?v=4.3"></script>
+<script src="/js/portals/admin.js?v=4.3"></script>
 <script src="/js/portals/impact.js?v=3.5"></script>
 <script src="/js/map.js?v=3.5"></script>
 <script src="/js/app.js?v=3.5"></script>

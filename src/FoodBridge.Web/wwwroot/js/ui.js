@@ -85,12 +85,12 @@ const toastI18n = {
         'Organization approved.': 'تم اعتماد المنظمة وتفعيل حسابها.',
         'Verification rejected.': 'تم رفض طلب الاعتماد.',
         'User suspended.': 'تم تجميد الحساب.',
-        'Your account has been suspended by an administrator. Please contact support at: ahlawy.ahmed25@gmail.com': 'تم تجميد حسابك من قبل إدارة المنصة. للتواصل يرجى مراسلة الدعم عبر: ahlawy.ahmed25@gmail.com',
-        'Your account has been suspended by an administrator. Please contact support at: support@foodbridge.com': 'تم تجميد حسابك من قبل إدارة المنصة. للتواصل يرجى مراسلة الدعم عبر: ahlawy.ahmed25@gmail.com',
-        'Your account has been suspended by an administrator. Please contact support.': 'تم تجميد حسابك من قبل إدارة المنصة. للتواصل يرجى مراسلة الدعم عبر: ahlawy.ahmed25@gmail.com',
-        'Security Alert: Your account has been suspended due to persistent failed login attempts. Please contact platform support at: ahlawy.ahmed25@gmail.com': 'تنبيه أمني: تم تجميد الحساب لكثرة المحاولات الخاطئة. يرجى التواصل مع الدعم: ahlawy.ahmed25@gmail.com',
-        'Security Alert: Your account has been suspended due to persistent failed login attempts. Please contact platform support at: support@foodbridge.com': 'تنبيه أمني: تم تجميد الحساب لكثرة المحاولات الخاطئة. يرجى التواصل مع الدعم: ahlawy.ahmed25@gmail.com',
-        'Account is suspended. Please contact platform administration.': 'تم تجميد الحساب من قبل الإدارة. يرجى التواصل عبر: ahlawy.ahmed25@gmail.com',
+        'Your account has been suspended by an administrator. Please contact support at: support@gmail.com': 'تم تجميد حسابك من قبل إدارة المنصة. للتواصل يرجى مراسلة الدعم عبر: support@gmail.com',
+        'Your account has been suspended by an administrator. Please contact support at: support@foodbridge.com': 'تم تجميد حسابك من قبل إدارة المنصة. للتواصل يرجى مراسلة الدعم عبر: support@gmail.com',
+        'Your account has been suspended by an administrator. Please contact support.': 'تم تجميد حسابك من قبل إدارة المنصة. للتواصل يرجى مراسلة الدعم عبر: support@gmail.com',
+        'Security Alert: Your account has been suspended due to persistent failed login attempts. Please contact platform support at: support@gmail.com': 'تنبيه أمني: تم تجميد الحساب لكثرة المحاولات الخاطئة. يرجى التواصل مع الدعم: support@gmail.com',
+        'Security Alert: Your account has been suspended due to persistent failed login attempts. Please contact platform support at: support@foodbridge.com': 'تنبيه أمني: تم تجميد الحساب لكثرة المحاولات الخاطئة. يرجى التواصل مع الدعم: support@gmail.com',
+        'Account is suspended. Please contact platform administration.': 'تم تجميد الحساب من قبل الإدارة. يرجى التواصل عبر: support@gmail.com',
         'User reactivated.': 'تم إعادة تنشيط الحساب.',
         'Item removed and reason logged to AuditLog.': 'تم حذف التبرع وتوثيق السبب في سجل العمليات.',
         'Review deleted and reason logged.': 'تم حذف التقييم وتوثيق السبب.',
@@ -335,12 +335,12 @@ function updateNavLinks() {
     } else {
         if (currentUser.role === 'Admin') {
             if (navAdmin) navAdmin.classList.remove('hidden');
-            if (navProvider) navProvider.classList.remove('hidden');
-            if (navCharity) navCharity.classList.remove('hidden');
+            if (navProvider) navProvider.classList.add('hidden');
+            if (navCharity) navCharity.classList.add('hidden');
 
             if (mNavAdmin) mNavAdmin.classList.remove('hidden');
-            if (mNavProvider) mNavProvider.classList.remove('hidden');
-            if (mNavCharity) mNavCharity.classList.remove('hidden');
+            if (mNavProvider) mNavProvider.classList.add('hidden');
+            if (mNavCharity) mNavCharity.classList.add('hidden');
 
             if (bnavPortalLabel) bnavPortalLabel.textContent = isAr ? 'الإدارة' : 'Admin';
         } else if (currentUser.role === 'Provider') {
@@ -393,10 +393,13 @@ function navigateTo(viewName) {
 
     currentView = viewName;
 
-    // Desktop nav link highlight
+    // Desktop nav link highlight (preserve role-based hidden state)
     document.querySelectorAll('.nav-link').forEach(link => {
+        const isHidden = link.classList.contains('hidden');
         link.className = 'nav-link px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center transition';
+        if (isHidden) link.classList.add('hidden');
     });
+    updateNavLinks();
     const activeNav = document.getElementById(`nav-${viewName}`);
     if (activeNav) {
         activeNav.className = 'nav-link px-3.5 py-2 rounded-lg text-sm font-semibold text-emerald-700 bg-emerald-50 flex items-center shadow-xs';
@@ -437,7 +440,7 @@ function navigateTo(viewName) {
         if (btn) btn.className = 'flex flex-col items-center justify-center text-emerald-600 dark:text-emerald-400 text-[10px] font-bold transition px-2 py-1';
     }
 
-    ['landing', 'explore', 'provider', 'charity', 'admin', 'impact', 'suspended'].forEach(v => {
+    ['landing', 'explore', 'provider', 'charity', 'admin', 'impact', 'suspended', 'signin', 'register'].forEach(v => {
         const section = document.getElementById(`view-${v}`);
         if (section) {
             section.classList.add('hidden');
@@ -450,6 +453,7 @@ function navigateTo(viewName) {
         targetSection.classList.remove('hidden');
         void targetSection.offsetWidth;
         targetSection.classList.add('fade-in-section');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     if (viewName === 'explore') loadExploreListings();
@@ -465,4 +469,127 @@ function navigateTo(viewName) {
             if (typeof initEgyptMap === 'function') initEgyptMap();
         }, 150);
     }
+}
+
+function openAppDialog(options) {
+    return new Promise(resolve => {
+        const modal = document.getElementById('appDialogModal');
+        const titleEl = document.getElementById('appDialogTitle');
+        const msgEl = document.getElementById('appDialogMessage');
+        const iconWrap = document.getElementById('appDialogIconWrap');
+        const iconEl = document.getElementById('appDialogIcon');
+        const inputWrap = document.getElementById('appDialogInputContainer');
+        const inputEl = document.getElementById('appDialogInput');
+        const errorEl = document.getElementById('appDialogError');
+        const cancelBtn = document.getElementById('appDialogCancelBtn');
+        const confirmBtn = document.getElementById('appDialogConfirmBtn');
+        const closeBtn = document.getElementById('appDialogCloseBtn');
+
+        if (!modal) {
+            resolve(options.isPrompt ? null : false);
+            return;
+        }
+
+        const isAr = currentLang === 'ar';
+        const variant = options.variant || 'warning';
+
+        const styles = {
+            danger: {
+                wrap: 'w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg shrink-0 shadow-xs',
+                icon: 'fa-solid fa-circle-exclamation',
+                btn: 'px-5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition'
+            },
+            warning: {
+                wrap: 'w-11 h-11 rounded-2xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg shrink-0 shadow-xs',
+                icon: 'fa-solid fa-triangle-exclamation',
+                btn: 'px-5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition'
+            },
+            emerald: {
+                wrap: 'w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0 shadow-xs',
+                icon: 'fa-solid fa-circle-check',
+                btn: 'px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition'
+            }
+        };
+        const s = styles[variant] || styles.warning;
+        if (iconWrap) iconWrap.className = s.wrap;
+        if (iconEl) iconEl.className = s.icon;
+        if (confirmBtn) confirmBtn.className = s.btn;
+
+        if (titleEl) titleEl.textContent = options.title || (isAr ? 'تأكيد الإجراء' : 'Confirm Action');
+        if (msgEl) msgEl.textContent = options.message || '';
+        if (cancelBtn) cancelBtn.textContent = options.cancelText || (isAr ? 'إلغاء' : 'Cancel');
+        if (confirmBtn) confirmBtn.textContent = options.confirmText || (isAr ? 'تأكيد' : 'Confirm');
+
+        if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.classList.add('hidden');
+        }
+
+        if (options.isPrompt) {
+            if (inputWrap) inputWrap.classList.remove('hidden');
+            if (inputEl) {
+                inputEl.value = options.defaultValue || '';
+                inputEl.placeholder = options.placeholder || (isAr ? 'اكتب هنا...' : 'Enter details here...');
+            }
+        } else {
+            if (inputWrap) inputWrap.classList.add('hidden');
+        }
+
+        const cleanup = (result) => {
+            modal.classList.add('hidden');
+            confirmBtn.onclick = null;
+            cancelBtn.onclick = null;
+            closeBtn.onclick = null;
+            modal.onclick = null;
+            document.removeEventListener('keydown', onKeyDown);
+            resolve(result);
+        };
+
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                cleanup(options.isPrompt ? null : false);
+            }
+        };
+
+        confirmBtn.onclick = () => {
+            if (options.isPrompt) {
+                const val = (inputEl ? inputEl.value : '').trim();
+                if (options.required !== false && !val) {
+                    if (errorEl) {
+                        errorEl.textContent = isAr ? 'هذا الحقل مطلوب للمتابعة.' : 'Please enter a value to continue.';
+                        errorEl.classList.remove('hidden');
+                    }
+                    if (inputEl) inputEl.focus();
+                    return;
+                }
+                cleanup(val);
+            } else {
+                cleanup(true);
+            }
+        };
+
+        cancelBtn.onclick = () => cleanup(options.isPrompt ? null : false);
+        closeBtn.onclick = () => cleanup(options.isPrompt ? null : false);
+        modal.onclick = (e) => {
+            if (e.target === modal) cleanup(options.isPrompt ? null : false);
+        };
+        document.addEventListener('keydown', onKeyDown);
+
+        modal.classList.remove('hidden');
+        if (options.isPrompt && inputEl) {
+            setTimeout(() => inputEl.focus(), 50);
+        } else if (confirmBtn) {
+            setTimeout(() => confirmBtn.focus(), 50);
+        }
+    });
+}
+
+function showConfirmDialog(options) {
+    const cfg = typeof options === 'string' ? { message: options } : (options || {});
+    return openAppDialog({ ...cfg, isPrompt: false });
+}
+
+function showPromptDialog(options) {
+    const cfg = typeof options === 'string' ? { message: options } : (options || {});
+    return openAppDialog({ ...cfg, isPrompt: true });
 }

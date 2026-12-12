@@ -279,7 +279,16 @@ async function handleCreateListing(e) {
 }
 
 async function markListingUnavailable(listingId) {
-    if (!confirm('Mark this listing as unavailable? Charities will no longer be able to reserve it.')) return;
+    const isAr = currentLang === 'ar';
+    const confirmed = await showConfirmDialog({
+        title: isAr ? 'تعيين الإعلان كغير متاح' : 'Mark Listing Unavailable',
+        message: isAr
+            ? 'هل تريد تعيين هذا التبرع كغير متاح؟ لن تتمكن الجمعيات الخيرية من حجزه بعد الآن.'
+            : 'Mark this listing as unavailable? Charities will no longer be able to reserve it.',
+        confirmText: isAr ? 'تعيين كغير متاح' : 'Mark Unavailable',
+        variant: 'danger'
+    });
+    if (!confirmed) return;
     try {
         const res = await fetch(`${API_BASE}/foodlistings/${listingId}/unavailable`, {
             method: 'PATCH',
@@ -343,7 +352,14 @@ async function handleAcceptReservationSubmit(e) {
 }
 
 async function rejectReservation(id) {
-    const reason = prompt('Please enter the reason for rejecting this reservation:');
+    const isAr = currentLang === 'ar';
+    const reason = await showPromptDialog({
+        title: isAr ? 'رفض طلب الحجز' : 'Reject Reservation Request',
+        message: isAr ? 'يرجى إدخال سبب رفض هذا الحجز:' : 'Please enter the reason for rejecting this reservation:',
+        placeholder: isAr ? 'اكتب سبب الرفض...' : 'Enter rejection reason...',
+        confirmText: isAr ? 'رفض الطلب' : 'Reject Request',
+        variant: 'danger'
+    });
     if (!reason) return;
 
     try {

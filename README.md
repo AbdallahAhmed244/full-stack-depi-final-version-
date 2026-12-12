@@ -280,7 +280,7 @@ http://localhost:5000
 
 ## 📄 License & Attribution
 Developed as a Graduation Capstone Project for the **Digital Egypt Pioneers Initiative (DEPI)**.  
-* **Lead Developer / Author**: Abdallah Sharaf
-* **Support & Contact**: [ahlawy.ahmed25@gmail.com](mailto:ahlawy.ahmed25@gmail.com) *(Default: support@foodbridge.com)*  
+* **Lead Developer / Author**: AOPS Team
+* **Support & Contact**: [support@gmail.com](mailto:support@gmail.com) *(Default: support@foodbridge.com)*  
 * **Release Version**: v3.0 Final Production Build (October 23, 2026)  
 All rights reserved © 2026 **FoodBridge Platform**.

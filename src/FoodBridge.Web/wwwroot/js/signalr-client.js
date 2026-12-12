@@ -73,7 +73,7 @@ function handleIncomingNotification(notification) {
             organizationName: currentUser.organizationName,
             email: currentUser.email,
             reason: notification.message,
-            supportEmail: 'ahlawy.ahmed25@gmail.com',
+            supportEmail: 'support@gmail.com',
             suspendedAt: new Date().toISOString()
         };
         currentUser = null;

@@ -1,70 +1,106 @@
+let isSignInAdminOnly = false;
+
+function openSignInPage(adminOnly = false) {
+    const isMaintenance = typeof maintenanceStatus !== 'undefined' && maintenanceStatus.isMaintenanceActive;
+    isSignInAdminOnly = adminOnly || isMaintenance;
+
+    const titleEl = document.getElementById('signInPageTitle');
+    const subtitleEl = document.getElementById('signInPageSubtitle');
+    const registerFooter = document.getElementById('signInRegisterFooter');
+
+    if (isSignInAdminOnly) {
+        const overlay = document.getElementById('maintenanceOverlay');
+        if (overlay) overlay.classList.add('hidden');
+        if (titleEl) {
+            titleEl.textContent = currentLang === 'ar' ? 'تسجيل دخول مسؤول النظام' : 'Platform Administrator Sign In';
+        }
+        if (subtitleEl) {
+            subtitleEl.textContent = currentLang === 'ar' ? 'الدخول مخصص لمسؤولي النظام فقط' : 'Restricted to Platform Administrators';
+        }
+        if (registerFooter) registerFooter.classList.add('hidden');
+    } else {
+        if (titleEl) {
+            titleEl.textContent = currentLang === 'ar' ? 'تسجيل الدخول إلى FoodBridge' : 'Sign In to FoodBridge';
+        }
+        if (subtitleEl) {
+            subtitleEl.textContent = currentLang === 'ar' ? 'سجّل الدخول للوصول إلى حسابك' : 'Access your FoodBridge account';
+        }
+        if (registerFooter) registerFooter.classList.remove('hidden');
+    }
+
+    navigateTo('signin');
+}
+
+function handleSignInBack() {
+    const isMaintenance = typeof maintenanceStatus !== 'undefined' && maintenanceStatus.isMaintenanceActive;
+    if (isMaintenance && (!currentUser || currentUser.role !== 'Admin')) {
+        const overlay = document.getElementById('maintenanceOverlay');
+        if (overlay) overlay.classList.remove('hidden');
+        navigateTo('landing');
+        return;
+    }
+    navigateTo('landing');
+}
+
+function openRegisterPage(role = 'provider') {
+    const isMaintenance = typeof maintenanceStatus !== 'undefined' && maintenanceStatus.isMaintenanceActive;
+    if (isMaintenance) {
+        openSignInPage(true);
+        return;
+    }
+    const normalizedRole = (role === 'charity' || role === 'reg-charity') ? 'charity' : 'provider';
+    setRegisterTab(normalizedRole);
+    navigateTo('register');
+}
+
+function setRegisterTab(role = 'provider') {
+    const providerForm = document.getElementById('regProviderForm');
+    const charityForm = document.getElementById('regCharityForm');
+    if (providerForm) providerForm.classList.add('hidden');
+    if (charityForm) charityForm.classList.add('hidden');
+
+    ['provider', 'charity'].forEach(r => {
+        const btn = document.getElementById(`rtab-${r}`);
+        if (btn) btn.className = 'py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+    });
+
+    const titleEl = document.getElementById('registerPageTitle');
+    if (role === 'charity') {
+        if (charityForm) charityForm.classList.remove('hidden');
+        const btn = document.getElementById('rtab-charity');
+        if (btn) btn.className = 'py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm transition';
+        if (titleEl) titleEl.textContent = currentLang === 'ar' ? 'تسجيل جمعية خيرية جديدة' : 'Register Charitable Organization';
+    } else {
+        if (providerForm) providerForm.classList.remove('hidden');
+        const btn = document.getElementById('rtab-provider');
+        if (btn) btn.className = 'py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm transition';
+        if (titleEl) titleEl.textContent = currentLang === 'ar' ? 'تسجيل مزود طعام جديد' : 'Register Food Provider';
+    }
+}
+
 function openAdminSignInModal() {
-    const modal = document.getElementById('authModal');
-    if (modal) modal.classList.remove('hidden');
-
-    const tabsContainer = document.getElementById('authModalTabsContainer');
-    if (tabsContainer) tabsContainer.classList.add('hidden');
-
-    setAuthTab('login', true);
+    openSignInPage(true);
 }
 
 function openAuthModal(tab = 'login', adminOnly = false) {
-    const modal = document.getElementById('authModal');
-    if (modal) modal.classList.remove('hidden');
-
-    const isMaintenance = typeof maintenanceStatus !== 'undefined' && maintenanceStatus.isMaintenanceActive;
-    const tabsContainer = document.getElementById('authModalTabsContainer');
-
-    if (adminOnly || isMaintenance) {
-        if (tabsContainer) tabsContainer.classList.add('hidden');
-        setAuthTab('login', true);
+    if (tab === 'reg-provider' || tab === 'register') {
+        openRegisterPage('provider');
+    } else if (tab === 'reg-charity') {
+        openRegisterPage('charity');
     } else {
-        if (tabsContainer) tabsContainer.classList.remove('hidden');
-        setAuthTab(tab, false);
+        openSignInPage(adminOnly);
     }
 }
 
 function closeAuthModal() {
-    const modal = document.getElementById('authModal');
-    if (modal) modal.classList.add('hidden');
-    const tabsContainer = document.getElementById('authModalTabsContainer');
-    if (tabsContainer) tabsContainer.classList.remove('hidden');
+    // No-op: Sign In and Register are now dedicated pages.
 }
 
 function setAuthTab(tab, isExplicitAdmin = false) {
-    document.getElementById('loginForm').classList.add('hidden');
-    document.getElementById('regProviderForm').classList.add('hidden');
-    document.getElementById('regCharityForm').classList.add('hidden');
-
-    ['login', 'reg-provider', 'reg-charity'].forEach(t => {
-        const btn = document.getElementById(`atab-${t}`);
-        if (btn) btn.className = 'py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
-    });
-
-    const isMaintenance = typeof maintenanceStatus !== 'undefined' && maintenanceStatus.isMaintenanceActive;
-    const isSpecialAdmin = isExplicitAdmin || isMaintenance;
-
-    if (tab === 'login') {
-        document.getElementById('loginForm').classList.remove('hidden');
-        const loginTabBtn = document.getElementById('atab-login');
-        if (loginTabBtn) loginTabBtn.className = 'py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm transition';
-        document.getElementById('authModalTitle').textContent = isSpecialAdmin
-            ? (currentLang === 'ar' ? 'تسجيل دخول مسؤول النظام' : 'Platform Administrator Sign In')
-            : (currentLang === 'ar' ? 'تسجيل الدخول إلى FoodBridge' : 'Sign In to FoodBridge');
-    } else if (tab === 'reg-provider') {
-        document.getElementById('regProviderForm').classList.remove('hidden');
-        const regPBtn = document.getElementById('atab-reg-provider');
-        if (regPBtn) regPBtn.className = 'py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm transition';
-        document.getElementById('authModalTitle').textContent = currentLang === 'ar' ? 'تسجيل مزود طعام جديد' : 'Register Food Provider';
-    } else if (tab === 'reg-charity') {
-        document.getElementById('regCharityForm').classList.remove('hidden');
-        const regCBtn = document.getElementById('atab-reg-charity');
-        if (regCBtn) regCBtn.className = 'py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm transition';
-        document.getElementById('authModalTitle').textContent = currentLang === 'ar' ? 'تسجيل جمعية خيرية جديدة' : 'Register Charitable Organization';
-    }
+    openAuthModal(tab, isExplicitAdmin);
 }
 
-function showSignInModal() { openAuthModal('login'); }
+function showSignInModal() { openSignInPage(); }
 async function handleLoginSubmit(e) {
     e.preventDefault();
     const btn = e.target.querySelector('button[type=submit]');
@@ -314,10 +350,10 @@ function updateAuthUI() {
     } else {
         container.innerHTML = `
             <div class="flex items-center space-x-1.5 sm:space-x-2">
-                <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button onclick="openSignInPage()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     ${dict.signIn}
                 </button>
-                <button onclick="openAuthModal('reg-provider')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                <button onclick="openRegisterPage('provider')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
                     ${dict.register}
                 </button>
             </div>
@@ -351,7 +387,7 @@ function showSuspendedScreen(data) {
     });
 
     const isAr = currentLang === 'ar';
-    const supportEmail = data.supportEmail || 'ahlawy.ahmed25@gmail.com';
+    const supportEmail = data.supportEmail || 'support@gmail.com';
     let reasonText = data.reason || '';
     if (!reasonText && data.message) {
         reasonText = data.message;
@@ -436,7 +472,7 @@ function closeSuspendedScreen() {
 }
 
 function copySupportEmail() {
-    const email = currentSuspensionData?.supportEmail || 'ahlawy.ahmed25@gmail.com';
+    const email = currentSuspensionData?.supportEmail || 'support@gmail.com';
     navigator.clipboard.writeText(email).then(() => {
         const isAr = currentLang === 'ar';
         showToast(isAr ? 'تم النسخ!' : 'Copied!', isAr ? 'تم نسخ البريد الإلكتروني للحافظة.' : 'Support email copied to clipboard.', 'success');
