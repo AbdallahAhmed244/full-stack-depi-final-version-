@@ -8,8 +8,8 @@
 [![SignalR](https://img.shields.io/badge/Real--Time-SignalR%20Core-orange?style=for-the-badge)](https://learn.microsoft.com/en-us/aspnet/core/signalr/)
 [![Tailwind CSS](https://img.shields.io/badge/UI-Tailwind%20CSS%203.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Leaflet.js](https://img.shields.io/badge/Maps-Leaflet.js-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Tests](https://img.shields.io/badge/Tests-17%2F17%20Passed-brightgreen?style=for-the-badge&logo=checkmarx)](tests/FoodBridge.Tests)
-[![Latest Release](https://img.shields.io/badge/Release-v3.0--Final-blueviolet?style=for-the-badge)](https://github.com/AbdallahAhmed244/FULL-STACK-DEPI)
+[![Tests](https://img.shields.io/badge/Tests-18%2F18%20Passed-brightgreen?style=for-the-badge&logo=checkmarx)](tests/FoodBridge.Tests)
+[![Latest Release](https://img.shields.io/badge/Release-v4.4--Enhanced-blueviolet?style=for-the-badge)](https://github.com/AbdallahAhmed244/full-stack-depi-final-version-)
 
 > **Digital Egypt Pioneers Initiative (DEPI) Graduation Project — Enterprise Full-Stack .NET Solution**  
 > Architected according to **Clean Architecture** principles, featuring ASP.NET Core 10 Web API, Entity Framework Core 10 with SQL Server, ASP.NET Core Identity with JWT Authentication, SignalR Real-Time Communications, Background Hosted Services, Interactive Geospatial Mapping, and a Fully Responsive Web UI across Mobile, Tablet, and Desktop.
@@ -230,17 +230,32 @@ The application delivers a tailored user experience optimized for every viewport
 
 ## 🔑 Pre-Seeded Demonstration Accounts
 
-The database automatically initializes with ready-to-use demonstration accounts covering every user persona:
+The database automatically initializes (`DbInitializer.SeedAsync`) with **10 ready-to-use demonstration accounts** covering every persona, verification status, governorate, and security workflow:
 
-| Role | Email | Password | Organization & Workflow Details |
-| :--- | :--- | :--- | :--- |
-| **Platform Administrator** | `admin@foodbridge.com` | `Admin@123456` | Platform Operations (Full Admin Dashboard, Moderation & Maintenance Control) |
-| **Food Provider** | `chef.mario@bellaitalia.com` | `Provider@123` | Bella Italia Ristorante (Verified active Italian restaurant) |
-| **Food Provider** | `sarah@lebreadcraft.com` | `Provider@123` | Artisan Bread & Pastry Co. (Verified active bakery) |
-| **Food Provider (Pending)** | `banquets@grandpalace.com` | `Provider@123` | Grand Palace Hotel (Unverified — test Admin approval / rejection workflow) |
-| **Charity Partner** | `coordinator@hopefoodbank.org` | `Charity@123` | Hope Community Food Bank (Verified active food bank) |
-| **Charity Partner** | `shelter@stjude-care.org` | `Charity@123` | St. Jude Family Shelter (Verified active community shelter) |
-| **Charity Partner (Pending)** | `youth@alnoor-foundation.org` | `Charity@123` | Al-Noor Refugee Relief (Unverified — test Admin approval / rejection workflow) |
+| Role | Email | Password | Status | Organization & Workflow Details |
+| :--- | :--- | :--- | :--- | :--- |
+| **Platform Administrator** | `admin@foodbridge.com` | `Admin@123456` | Verified • Active | **FoodBridge Platform Ops** — Full Admin Dashboard, Verification, Moderation, Audit Logs & Real-Time Maintenance Mode |
+| **Food Provider** | `chef.mario@bellaitalia.com` | `Provider@123` | Verified • Active | **Bella Italia Ristorante** (Zamalek, Cairo) — Verified Italian restaurant with active & completed listings |
+| **Food Provider** | `sarah@lebreadcraft.com` | `Provider@123` | Verified • Active | **Artisan Bread & Pastry Co.** (Heliopolis, Cairo) — Verified artisan bakery |
+| **Food Provider** | `alex.catering@mediterranean.com` | `Provider@123` | Verified • Active | **Mediterranean Coast Catering** (Stanley, Alexandria) — Regional catering provider |
+| **Food Provider (Pending)** | `banquets@grandpalace.com` | `Provider@123` | Unverified • Active | **Grand Palace Hotel & Banquets** — Test Admin verification approval / rejection workflow |
+| **Food Provider (Suspended)** | `suspended.kitchen@test.com` | `Provider@123` | Suspended | **Downtown Express Kitchen** — Test `403 Forbidden` Suspended Account screen & support appeal flow |
+| **Charity Partner** | `coordinator@hopefoodbank.org` | `Charity@123` | Verified • Active | **Hope Community Food Bank** (Cairo) — Active reservations, pickup completion & mutual reviews |
+| **Charity Partner** | `shelter@stjude-care.org` | `Charity@123` | Verified • Active | **St. Jude Family Shelter** (Cairo) — Active community shelter |
+| **Charity Partner** | `giza.relief@charities.org` | `Charity@123` | Verified • Active | **Giza Community Kitchen & Relief** (Giza) — Regional relief charity |
+| **Charity Partner (Pending)** | `youth@alnoor-foundation.org` | `Charity@123` | Unverified • Active | **Al-Noor Refugee Relief** — Test Admin verification approval / rejection workflow |
+
+> **Role-Scoped Navigation (v4.4 Enhanced):** The top navigation bar hides all portal links (`Provider Portal`, `Charity Portal`, `Admin Suite`) for unauthenticated guests and dynamically reveals **only the portal matching your signed-in role**, paired with dedicated Sign-In & Registration pages and custom branded confirmation dialogs.
+
+---
+
+## 🎬 Interactive Presentations & Technical Visual Map
+
+This repository includes ready-to-present graduation materials built directly from the live enhanced version:
+
+* **Arabic Interactive Presentation (Self-Contained HTML):** [`presentation/FoodBridge_Presentation.html`](presentation/FoodBridge_Presentation.html) — Open directly in any browser (all 34 live screenshots embedded, keyboard arrows, presenter notes & zoom).
+* **English Interactive Presentation:** [`presentation/FoodBridge_Presentation_EN.html`](presentation/FoodBridge_Presentation_EN.html) — Executive & Security deck in English with updated screenshots (`presentation/screenshots/`).
+* **Visual Project Map & Technical Documentation (Arabic PDF — 53 Pages):** [`FoodBridge_Visual_Project_Map_AR.pdf`](FoodBridge_Visual_Project_Map_AR.pdf) — Full folder structure, Clean Architecture & ERD diagrams, all 49 API endpoints, JWT, CORS, SignalR deep dive, annotated screenshots, and 66+ defense Q&As.
 
 ---
 
@@ -251,36 +266,39 @@ The database automatically initializes with ready-to-use demonstration accounts 
 * [Microsoft SQL Server](https://www.microsoft.com/sql-server/) (or SQL Server LocalDB).
 
 ### 1. Run Automated Tests:
-The test suite consists of **17 comprehensive unit and integration tests** verifying optimistic concurrency, background expiration sweeps, mutual review constraints, administrative audit logging, and metric calculations:
+The test suite consists of **18 comprehensive unit and integration tests** verifying optimistic concurrency, background expiration sweeps, maintenance mode enforcement, mutual review constraints, administrative audit logging, and metric calculations:
 
 ```powershell
-cd FoodBridge
-dotnet test
+dotnet test FoodBridge.slnx
 ```
 
 **Expected Result:**
 ```text
-Passed!  - Failed: 0, Passed: 17, Skipped: 0, Total: 17, Duration: 800 ms - FoodBridge.Tests.dll
+Passed!  - Failed: 0, Passed: 18, Skipped: 0, Total: 18 - FoodBridge.Tests.dll
+```
+
+You can also run the end-to-end API verification script against a live instance:
+```powershell
+.\run_comprehensive_tests.ps1
 ```
 
 ### 2. Run the Full-Stack Application:
-Launch the application with database auto-creation and seeding:
+Launch the application with automatic Code-First database creation (`EnsureCreatedAsync`) and seeding:
 
 ```powershell
-cd FoodBridge
 dotnet run --project src/FoodBridge.Web/FoodBridge.Web.csproj --urls "http://localhost:5000"
 ```
 
 Open your browser and navigate to:
-```
-http://localhost:5000
-```
+* **Web Application:** `http://localhost:5000`
+* **Swagger API Explorer:** `http://localhost:5000/swagger`
 
 ---
 
 ## 📄 License & Attribution
 Developed as a Graduation Capstone Project for the **Digital Egypt Pioneers Initiative (DEPI)**.  
 * **Lead Developer / Author**: AOPS Team
+* **Repository**: [github.com/AbdallahAhmed244/full-stack-depi-final-version-](https://github.com/AbdallahAhmed244/full-stack-depi-final-version-)
 * **Support & Contact**: [support@gmail.com](mailto:support@gmail.com) *(Default: support@foodbridge.com)*  
-* **Release Version**: v3.0 Final Production Build (October 23, 2026)  
+* **Release Version**: v4.4 Enhanced Production Build
 All rights reserved © 2026 **FoodBridge Platform**.

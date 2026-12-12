@@ -47,3 +47,4 @@ config.yml
 *.log
 web_err.log
 web_out.log
+presentation/screenshots.zip
