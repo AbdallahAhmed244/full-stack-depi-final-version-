@@ -19,17 +19,39 @@ public class AuthService : IAuthService
     private readonly IApplicationDbContext _context;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly IEmailSenderService _emailSender;
+    private readonly INotificationService? _notificationService;
 
     public AuthService(
         UserManager<ApplicationUser> userManager,
         IApplicationDbContext context,
         IJwtTokenGenerator jwtTokenGenerator,
-        IEmailSenderService emailSender)
+        IEmailSenderService emailSender,
+        INotificationService? notificationService = null)
     {
         _userManager = userManager;
         _context = context;
         _jwtTokenGenerator = jwtTokenGenerator;
         _emailSender = emailSender;
+        _notificationService = notificationService;
+    }
+
+    private async Task NotifyAdminsOfPendingRegistrationAsync(ApplicationUser user, string roleLabel)
+    {
+        if (_notificationService == null) return;
+
+        var adminIds = await _context.Users
+            .Where(u => u.UserType == UserType.Administrator && u.Status == UserStatus.Active)
+            .Select(u => u.Id)
+            .ToListAsync();
+
+        foreach (var adminId in adminIds)
+        {
+            await _notificationService.SendNotificationAsync(
+                adminId,
+                "New Verification Request",
+                $"New {roleLabel} '{user.OrganizationName}' ({user.Email}) has registered and is pending administrator verification.",
+                $"user:{user.Id}");
+        }
     }
 
     public async Task<Result<AuthResponseDto>> RegisterProviderAsync(RegisterProviderDto dto)
@@ -64,13 +86,11 @@ public class AuthService : IAuthService
 
         var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
         await _emailSender.SendVerificationEmailAsync(user.Email!, user.Id, emailToken);
-
-        var roles = new List<string> { "Provider" };
-        var jwt = _jwtTokenGenerator.GenerateToken(user, roles);
+        await NotifyAdminsOfPendingRegistrationAsync(user, "Food Provider");
 
         return Result<AuthResponseDto>.Success(new AuthResponseDto
         {
-            Token = jwt,
+            Token = string.Empty,
             UserId = user.Id,
             FullName = user.FullName,
             Email = user.Email!,
@@ -114,13 +134,11 @@ public class AuthService : IAuthService
 
         var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
         await _emailSender.SendVerificationEmailAsync(user.Email!, user.Id, emailToken);
-
-        var roles = new List<string> { "Charity" };
-        var jwt = _jwtTokenGenerator.GenerateToken(user, roles);
+        await NotifyAdminsOfPendingRegistrationAsync(user, "Charity");
 
         return Result<AuthResponseDto>.Success(new AuthResponseDto
         {
-            Token = jwt,
+            Token = string.Empty,
             UserId = user.Id,
             FullName = user.FullName,
             Email = user.Email!,
@@ -217,6 +235,13 @@ public class AuthService : IAuthService
         }
 
         await _userManager.ResetAccessFailedCountAsync(user);
+
+        if (!user.IsVerified && user.UserType != UserType.Administrator)
+        {
+            var cleanName = (user.FullName ?? string.Empty).Replace("||", " - ");
+            var cleanOrg = (user.OrganizationName ?? string.Empty).Replace("||", " - ");
+            return Result<AuthResponseDto>.Failure($"PENDING_VERIFICATION||{cleanName}||{cleanOrg}||{user.UserType}");
+        }
 
         var roles = await _userManager.GetRolesAsync(user);
         var primaryRole = roles.FirstOrDefault() ?? user.UserType.ToString();

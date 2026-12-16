@@ -8,8 +8,8 @@
 [![SignalR](https://img.shields.io/badge/Real--Time-SignalR%20Core-orange?style=for-the-badge)](https://learn.microsoft.com/en-us/aspnet/core/signalr/)
 [![Tailwind CSS](https://img.shields.io/badge/UI-Tailwind%20CSS%203.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Leaflet.js](https://img.shields.io/badge/Maps-Leaflet.js-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
-[![Tests](https://img.shields.io/badge/Tests-18%2F18%20Passed-brightgreen?style=for-the-badge&logo=checkmarx)](tests/FoodBridge.Tests)
-[![Latest Release](https://img.shields.io/badge/Release-v4.4--Enhanced-blueviolet?style=for-the-badge)](https://github.com/AbdallahAhmed244/full-stack-depi-final-version-)
+[![Tests](https://img.shields.io/badge/Tests-22%2F22%20Passed-brightgreen?style=for-the-badge&logo=checkmarx)](tests/FoodBridge.Tests)
+[![Latest Release](https://img.shields.io/badge/Release-v4.5--Verified-blueviolet?style=for-the-badge)](https://github.com/AbdallahAhmed244/full-stack-depi-final-version-)
 
 > **Digital Egypt Pioneers Initiative (DEPI) Graduation Project — Enterprise Full-Stack .NET Solution**  
 > Architected according to **Clean Architecture** principles, featuring ASP.NET Core 10 Web API, Entity Framework Core 10 with SQL Server, ASP.NET Core Identity with JWT Authentication, SignalR Real-Time Communications, Background Hosted Services, Interactive Geospatial Mapping, and a Fully Responsive Web UI across Mobile, Tablet, and Desktop.

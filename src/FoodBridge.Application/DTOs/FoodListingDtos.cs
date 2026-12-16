@@ -35,6 +35,9 @@ public class CreateFoodListingDto
 
     [Required, StringLength(250)]
     public string Allergens { get; set; } = "None";
+
+    [StringLength(500)]
+    public string? ImageUrl { get; set; }
 }
 
 public class UpdateFoodListingDto : CreateFoodListingDto

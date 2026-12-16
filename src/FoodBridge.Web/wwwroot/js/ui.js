@@ -517,7 +517,10 @@ function openAppDialog(options) {
 
         if (titleEl) titleEl.textContent = options.title || (isAr ? 'تأكيد الإجراء' : 'Confirm Action');
         if (msgEl) msgEl.textContent = options.message || '';
-        if (cancelBtn) cancelBtn.textContent = options.cancelText || (isAr ? 'إلغاء' : 'Cancel');
+        if (cancelBtn) {
+            cancelBtn.textContent = options.cancelText || (isAr ? 'إلغاء' : 'Cancel');
+            cancelBtn.classList.toggle('hidden', !!options.hideCancel);
+        }
         if (confirmBtn) confirmBtn.textContent = options.confirmText || (isAr ? 'تأكيد' : 'Confirm');
 
         if (errorEl) {

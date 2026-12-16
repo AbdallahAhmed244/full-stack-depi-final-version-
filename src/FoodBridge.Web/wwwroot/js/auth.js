@@ -129,6 +129,25 @@ async function performLogin(email, password) {
         const data = await res.json();
 
         if (!res.ok) {
+            if (data.isPendingVerification) {
+                const title = isAr ? (data.title || 'الحساب قيد المراجعة الإدارية') : (data.titleEn || 'Account Pending Admin Verification');
+                const msg = isAr
+                    ? (data.message || 'حساب جهتك قيد المراجعة من قِبل إدارة المنصة حالياً. لن تتمكن من تسجيل الدخول إلا بعد موافقة وتوثيق المسؤول.')
+                    : (data.messageEn || data.message || 'Your organization account is pending administrator verification. You will be able to sign in once approved.');
+                if (typeof showConfirmDialog === 'function') {
+                    await showConfirmDialog({
+                        title,
+                        message: msg,
+                        confirmText: isAr ? 'حسناً' : 'Understood',
+                        hideCancel: true,
+                        variant: 'warning'
+                    });
+                } else {
+                    showToast(title, msg, 'warning');
+                }
+                return false;
+            }
+
             const isSuspended = data.isSuspended || 
                                 res.status === 403 || 
                                 (data.message && (data.message.includes('تعليق') || data.message.includes('suspended') || data.message.includes('Suspended')));
@@ -230,14 +249,29 @@ async function handleRegisterProviderSubmit(e) {
             return;
         }
 
-        currentUser = data;
-        localStorage.setItem('foodbridge_user', JSON.stringify(currentUser));
+        const isAr = currentLang === 'ar';
+        if (e.target && typeof e.target.reset === 'function') e.target.reset();
+        currentUser = null;
+        localStorage.removeItem('foodbridge_user');
         updateAuthUI();
         closeAuthModal();
-        if (signalrConnection) await signalrConnection.stop();
-        await initSignalR();
-        showToast('Account Created! 🎉', 'Welcome to FoodBridge! Please check your email to verify your account, then await admin approval.', 'success');
-        navigateTo('provider');
+
+        const pendingTitle = isAr ? 'تم إرسال طلب التسجيل بنجاح! ⏳' : 'Registration Submitted! ⏳';
+        const pendingMsg = isAr
+            ? `تم تسجيل جهة "${data.organizationName || payload.organizationName}" بنجاح، وحسابك الآن قيد المراجعة الإدارية. لن تتمكن من تسجيل الدخول أو نشر التبرعات حتى يقوم مشرف المنصة بمراجعة الحساب والموافقة عليه.`
+            : `Your provider organization "${data.organizationName || payload.organizationName}" has been registered and is now pending administrator verification. You will be able to sign in and publish donations once an administrator approves your account.`;
+
+        showToast(pendingTitle, pendingMsg, 'info');
+        if (typeof showConfirmDialog === 'function') {
+            await showConfirmDialog({
+                title: pendingTitle,
+                message: pendingMsg,
+                confirmText: isAr ? 'الانتقال لصفحة الدخول' : 'Go to Sign In',
+                hideCancel: true,
+                variant: 'emerald'
+            });
+        }
+        openSignInPage();
     } catch (err) {
         showToast('Error', 'Unable to connect. Please try again.', 'error');
     } finally {
@@ -284,14 +318,29 @@ async function handleRegisterCharitySubmit(e) {
             return;
         }
 
-        currentUser = data;
-        localStorage.setItem('foodbridge_user', JSON.stringify(currentUser));
+        const isAr = currentLang === 'ar';
+        if (e.target && typeof e.target.reset === 'function') e.target.reset();
+        currentUser = null;
+        localStorage.removeItem('foodbridge_user');
         updateAuthUI();
         closeAuthModal();
-        if (signalrConnection) await signalrConnection.stop();
-        await initSignalR();
-        showToast('Account Created! 🎉', 'Welcome to FoodBridge! You can now browse and reserve surplus food donations.', 'success');
-        navigateTo('charity');
+
+        const pendingTitle = isAr ? 'تم إرسال طلب تسجيل الجمعية بنجاح! ⏳' : 'Charity Registration Submitted! ⏳';
+        const pendingMsg = isAr
+            ? `تم تسجيل جمعية "${data.organizationName || payload.organizationName}" بنجاح، وحسابك الآن قيد المراجعة والتوثيق الإداري. لن تتمكن من تسجيل الدخول أو حجز التبرعات إلا بعد موافقة مشرف المنصة.`
+            : `Your charitable organization "${data.organizationName || payload.organizationName}" has been registered and is pending administrator verification. You will be able to sign in and reserve donations once an administrator approves your account.`;
+
+        showToast(pendingTitle, pendingMsg, 'info');
+        if (typeof showConfirmDialog === 'function') {
+            await showConfirmDialog({
+                title: pendingTitle,
+                message: pendingMsg,
+                confirmText: isAr ? 'الانتقال لصفحة الدخول' : 'Go to Sign In',
+                hideCancel: true,
+                variant: 'emerald'
+            });
+        }
+        openSignInPage();
     } catch (err) {
         showToast('Error', 'Unable to connect. Please try again.', 'error');
     } finally {

@@ -75,6 +75,27 @@ public class AuthController : ControllerBase
                 });
             }
 
+            if (result.Error != null && result.Error.StartsWith("PENDING_VERIFICATION||"))
+            {
+                var parts = result.Error.Split("||");
+                var fullName = parts.Length > 1 ? parts[1] : "";
+                var organizationName = parts.Length > 2 ? parts[2] : "";
+                var userType = parts.Length > 3 ? parts[3] : "";
+
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    isPendingVerification = true,
+                    title = "الحساب قيد المراجعة الإدارية",
+                    titleEn = "Account Pending Admin Verification",
+                    fullName = fullName,
+                    organizationName = organizationName,
+                    userType = userType,
+                    email = dto.Email,
+                    message = $"حساب جهتك ({organizationName}) قيد المراجعة من قِبل إدارة المنصة حالياً. لن تتمكن من تسجيل الدخول إلا بعد موافقة وتوثيق المسؤول.",
+                    messageEn = $"Your organization ({organizationName}) is currently pending administrator verification. You will be able to sign in once an administrator approves your account."
+                });
+            }
+
             return Unauthorized(new { message = result.Error });
         }
 

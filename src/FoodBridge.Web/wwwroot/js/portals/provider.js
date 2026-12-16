@@ -246,7 +246,8 @@ async function handleCreateListing(e) {
                 pickupDeadline,
                 storageConditions,
                 allergens,
-                pickupAddress
+                pickupAddress,
+                imageUrl: imageUrl ? imageUrl.trim() : null
             };
 
             res = await fetch(`${API_BASE}/foodlistings/json`, {

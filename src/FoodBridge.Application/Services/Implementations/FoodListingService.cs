@@ -47,6 +47,11 @@ public class FoodListingService : IFoodListingService
             return Result<FoodListingDto>.Failure("Provider account is suspended.");
         }
 
+        if (!provider.IsVerified)
+        {
+            return Result<FoodListingDto>.Failure("Your organization is pending administrator verification. You cannot publish food donations until approved.");
+        }
+
         if (dto.Quantity <= 0)
         {
             return Result<FoodListingDto>.Failure("Donation quantity must be greater than zero.");
@@ -82,6 +87,16 @@ public class FoodListingService : IFoodListingService
         if (imageStream != null && !string.IsNullOrWhiteSpace(imageFileName))
         {
             imageUrl = await _fileStorage.SaveFileAsync(imageStream, imageFileName, contentType ?? "image/jpeg");
+        }
+        else if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
+        {
+            var trimmedUrl = dto.ImageUrl.Trim();
+            if (trimmedUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                || trimmedUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || trimmedUrl.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+            {
+                imageUrl = trimmedUrl;
+            }
         }
 
         var listing = new FoodListing
@@ -168,6 +183,16 @@ public class FoodListingService : IFoodListingService
                 await _fileStorage.DeleteFileAsync(listing.ImageUrl);
             }
             listing.ImageUrl = await _fileStorage.SaveFileAsync(imageStream, imageFileName, contentType ?? "image/jpeg");
+        }
+        else if (!string.IsNullOrWhiteSpace(dto.ImageUrl))
+        {
+            var trimmedUrl = dto.ImageUrl.Trim();
+            if (trimmedUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                || trimmedUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || trimmedUrl.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
+            {
+                listing.ImageUrl = trimmedUrl;
+            }
         }
 
         listing.FoodName = dto.FoodName;

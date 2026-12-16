@@ -104,6 +104,7 @@ function handleIncomingNotification(notification) {
         loadCharityReservations();
     } else if (currentView === 'admin') {
         loadAdminStats();
+        if (typeof loadAdminVerifications === 'function') loadAdminVerifications();
     }
 }
 

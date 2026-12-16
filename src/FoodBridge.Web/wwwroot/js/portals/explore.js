@@ -1,23 +1,37 @@
+function getCategoryFallbackImage(category) {
+    const map = {
+        CookedMeals: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800&auto=format&fit=crop&q=80',
+        BakeryAndPastry: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800&auto=format&fit=crop&q=80',
+        FreshProduce: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop&q=80',
+        CannedAndPackaged: 'https://images.unsplash.com/photo-1584263347416-85a696b4eda7?w=800&auto=format&fit=crop&q=80',
+        DairyAndEggs: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&auto=format&fit=crop&q=80',
+        Beverages: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800&auto=format&fit=crop&q=80',
+        MeatAndPoultry: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=800&auto=format&fit=crop&q=80',
+        Other: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80'
+    };
+    return map[category] || map.Other;
+}
+
 async function loadLandingStats() {
     try {
-        const res = await fetch(`${API_BASE}/reports/platform-stats`);
+        const res = await fetch(`${API_BASE}/reports/platform`);
         if (res.ok) {
             const stats = await res.json();
-            animateCounter('landingStatRedistributed', stats.totalFoodRedistributedQuantity || 115);
-            animateCounter('landingStatDonations',    stats.totalCompletedDonations || 2);
-            animateCounter('landingStatProviders',    stats.totalProviders || 5);
-            animateCounter('landingStatCharities',    stats.totalCharities || 3);
+            animateCounter('landingStatRedistributed', stats.totalFoodRedistributedQuantity || 0);
+            animateCounter('landingStatDonations',    stats.totalCompletedDonations || 0);
+            animateCounter('landingStatProviders',    stats.totalRegisteredProviders || 0);
+            animateCounter('landingStatCharities',    stats.totalRegisteredCharities || 0);
         } else {
             animateCounter('landingStatRedistributed', 115);
             animateCounter('landingStatDonations', 2);
             animateCounter('landingStatProviders', 5);
-            animateCounter('landingStatCharities', 3);
+            animateCounter('landingStatCharities', 4);
         }
     } catch (_) {
         animateCounter('landingStatRedistributed', 115);
         animateCounter('landingStatDonations', 2);
         animateCounter('landingStatProviders', 5);
-        animateCounter('landingStatCharities', 3);
+        animateCounter('landingStatCharities', 4);
     }
     setTimeout(() => {
         initScrollReveal();
@@ -109,7 +123,7 @@ async function loadExploreListings() {
 function renderListingCard(item) {
     const dict = i18nDict[currentLang] || i18nDict.en;
     const isAr = currentLang === 'ar';
-    const imgUrl = item.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80';
+    const imgUrl = item.imageUrl || getCategoryFallbackImage(item.foodCategory);
     const ratingDisplay = item.providerAverageRating > 0 
         ? `<span class="inline-flex items-center text-amber-500 font-bold text-xs"><i class="fa-solid fa-star text-[10px] ${isAr ? 'ml-1' : 'mr-1'}"></i>${item.providerAverageRating.toFixed(1)}</span>`
         : `<span class="text-slate-400 text-[10px]">${isAr ? 'مزود جديد' : 'New provider'}</span>`;
@@ -206,7 +220,7 @@ async function openListingDetailModal(listingId) {
         document.getElementById('detailModalAllergens').textContent = listing.allergens;
         document.getElementById('detailModalDeadline').textContent = new Date(listing.pickupDeadline).toLocaleString();
         document.getElementById('detailModalAddress').textContent = listing.pickupAddress;
-        document.getElementById('detailModalImage').src = listing.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&auto=format&fit=crop&q=80';
+        document.getElementById('detailModalImage').src = listing.imageUrl || getCategoryFallbackImage(listing.foodCategory);
 
         const reserveBtn = document.getElementById('detailModalReserveBtn');
         if (currentUser && currentUser.role === 'Charity') {

@@ -27,6 +27,7 @@ public class ReservationConcurrencyTests
             Email = "charity1@test.com",
             OrganizationName = "Test Charity",
             UserType = UserType.Charity,
+            IsVerified = true,
             Status = UserStatus.Active
         };
         var provider = new ApplicationUser
@@ -35,6 +36,7 @@ public class ReservationConcurrencyTests
             Email = "provider1@test.com",
             OrganizationName = "Test Restaurant",
             UserType = UserType.FoodProvider,
+            IsVerified = true,
             Status = UserStatus.Active
         };
         var listing = new FoodListing
@@ -221,5 +223,102 @@ public class ReservationConcurrencyTests
 
         Assert.False(result.Succeeded);
         Assert.Contains("less than 2 hours", result.Error);
+    }
+
+    [Fact]
+    public async Task RequestReservation_WhenCharityIsNotVerified_ReturnsFailure()
+    {
+        var db = TestDbContextFactory.Create(Guid.NewGuid().ToString());
+        var service = new ReservationService(db, _mockNotification.Object);
+
+        var unverifiedCharity = new ApplicationUser
+        {
+            Id = "charity-unverified",
+            Email = "pending@charity.org",
+            OrganizationName = "Pending Charity",
+            UserType = UserType.Charity,
+            IsVerified = false,
+            Status = UserStatus.Active
+        };
+        var provider = new ApplicationUser
+        {
+            Id = "provider-v1",
+            Email = "verified@provider.com",
+            OrganizationName = "Verified Restaurant",
+            UserType = UserType.FoodProvider,
+            IsVerified = true,
+            Status = UserStatus.Active
+        };
+        var listing = new FoodListing
+        {
+            Id = 60,
+            ProviderId = "provider-v1",
+            FoodName = "Fresh Bread",
+            Quantity = 10,
+            UnitOfMeasurement = "kg",
+            PickupDeadline = DateTime.UtcNow.AddHours(6),
+            Status = FoodListingStatus.Available
+        };
+
+        db.Users.AddRange(unverifiedCharity, provider);
+        db.FoodListings.Add(listing);
+        await db.SaveChangesAsync();
+
+        var result = await service.RequestReservationAsync("charity-unverified", 60);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("pending administrator verification", result.Error);
+    }
+
+    [Fact]
+    public async Task ProcessUpcomingPickupRemindersAsync_DoesNotSendDuplicateReminders()
+    {
+        var db = TestDbContextFactory.Create(Guid.NewGuid().ToString());
+        var notificationMock = new Mock<INotificationService>();
+        notificationMock
+            .Setup(n => n.SendNotificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()))
+            .Returns<string, string, string, string?>(async (userId, title, message, relatedId) =>
+            {
+                db.Notifications.Add(new Notification
+                {
+                    UserId = userId,
+                    Title = title,
+                    Message = message,
+                    RelatedEntityId = relatedId
+                });
+                await db.SaveChangesAsync();
+            });
+
+        var service = new ReservationService(db, notificationMock.Object);
+
+        var charity = new ApplicationUser { Id = "c-rem", UserType = UserType.Charity, IsVerified = true, Status = UserStatus.Active };
+        var provider = new ApplicationUser { Id = "p-rem", UserType = UserType.FoodProvider, IsVerified = true, Status = UserStatus.Active };
+        var listing = new FoodListing
+        {
+            Id = 70,
+            ProviderId = "p-rem",
+            FoodName = "Hot Soup",
+            PickupDeadline = DateTime.UtcNow.AddHours(4),
+            Status = FoodListingStatus.Reserved
+        };
+        var reservation = new Reservation
+        {
+            Id = 701,
+            FoodListingId = 70,
+            CharityId = "c-rem",
+            Status = ReservationStatus.Accepted,
+            PickupDateTime = DateTime.UtcNow.AddMinutes(60)
+        };
+
+        db.Users.AddRange(charity, provider);
+        db.FoodListings.Add(listing);
+        db.Reservations.Add(reservation);
+        await db.SaveChangesAsync();
+
+        var firstRun = await service.ProcessUpcomingPickupRemindersAsync();
+        var secondRun = await service.ProcessUpcomingPickupRemindersAsync();
+
+        Assert.Equal(1, firstRun);
+        Assert.Equal(0, secondRun);
     }
 }

@@ -56,7 +56,7 @@ public class FoodListingsController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Provider")]
+    [Authorize(Roles = "Provider", Policy = "VerifiedOnly")]
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> CreateListingWithImage([FromForm] CreateFoodListingDto dto, IFormFile? image)
     {
@@ -84,7 +84,7 @@ public class FoodListingsController : ControllerBase
     }
 
     [HttpPost("json")]
-    [Authorize(Roles = "Provider")]
+    [Authorize(Roles = "Provider", Policy = "VerifiedOnly")]
     public async Task<IActionResult> CreateListingJson([FromBody] CreateFoodListingDto dto)
     {
         var providerId = _currentUserService.UserId;
@@ -100,7 +100,7 @@ public class FoodListingsController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Provider")]
+    [Authorize(Roles = "Provider", Policy = "VerifiedOnly")]
     public async Task<IActionResult> UpdateListing(int id, [FromBody] UpdateFoodListingDto dto)
     {
         var providerId = _currentUserService.UserId;

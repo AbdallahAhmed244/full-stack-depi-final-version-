@@ -166,7 +166,7 @@ Run-Test "Register New Food Provider ($newProviderEmail)" {
         specificType = 'Bakery'
     } | ConvertTo-Json
     $res = Invoke-RestMethod -Uri "$baseUrl/auth/register-provider" -Method Post -Body $body -ContentType 'application/json'
-    if ([string]::IsNullOrEmpty($res.token)) { throw "Registration did not return auth token" }
+    if (-not [string]::IsNullOrEmpty($res.token)) { throw "Unverified registration should NOT issue an auth token before admin approval" }
     if ($res.isVerified -ne $false) { throw "New provider should be unverified by default" }
     $script:newProviderId = $res.userId
 }
@@ -182,9 +182,21 @@ Run-Test "Register New Charity Organization ($newCharityEmail)" {
         targetCommunityDescription = 'Providing temporary shelter and warm meals to vulnerable families.'
     } | ConvertTo-Json
     $res = Invoke-RestMethod -Uri "$baseUrl/auth/register-charity" -Method Post -Body $body -ContentType 'application/json'
-    if ([string]::IsNullOrEmpty($res.token)) { throw "Registration did not return auth token" }
+    if (-not [string]::IsNullOrEmpty($res.token)) { throw "Unverified registration should NOT issue an auth token before admin approval" }
     if ($res.isVerified -ne $false) { throw "New charity should be unverified by default" }
     $script:newCharityId = $res.userId
+}
+
+Run-Test "Unverified Charity Blocked from Login Before Admin Approval (403 Forbidden)" {
+    $body = @{ email = $newCharityEmail; password = 'Password@123' } | ConvertTo-Json
+    try {
+        Invoke-RestMethod -Uri "$baseUrl/auth/login" -Method Post -Body $body -ContentType 'application/json'
+        throw "Unverified charity logged in before admin approval!"
+    }
+    catch {
+        $status = $_.Exception.Response.StatusCode.value__
+        if ($status -ne 403) { throw "Expected status 403 Forbidden, got $status" }
+    }
 }
 
 Run-Test "Admin Query Pending Unverified Users" {
@@ -198,6 +210,13 @@ Run-Test "Admin Approves New Provider Verification" {
     $headers = @{ Authorization = "Bearer $script:adminToken" }
     $res = Invoke-RestMethod -Uri "$baseUrl/admin/users/$($script:newProviderId)/verify?approve=true" -Method Post -Headers $headers
     if ($res.message -notmatch "verified") { throw "Unexpected response: $($res.message)" }
+}
+
+Run-Test "Approved Provider Can Now Sign In Successfully (200 OK + JWT)" {
+    $body = @{ email = $newProviderEmail; password = 'Password@123' } | ConvertTo-Json
+    $res = Invoke-RestMethod -Uri "$baseUrl/auth/login" -Method Post -Body $body -ContentType 'application/json'
+    if ($res.isVerified -ne $true) { throw "Approved provider expected isVerified=true" }
+    if ([string]::IsNullOrEmpty($res.token)) { throw "Approved provider login did not return JWT token" }
 }
 
 Run-Test "Admin Rejects New Charity (Transitions to Suspended)" {

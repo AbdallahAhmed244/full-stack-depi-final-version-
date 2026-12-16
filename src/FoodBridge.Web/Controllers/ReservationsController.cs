@@ -24,7 +24,7 @@ public class ReservationsController : ControllerBase
     }
 
     [HttpPost("request")]
-    [Authorize(Roles = "Charity")]
+    [Authorize(Roles = "Charity", Policy = "VerifiedOnly")]
     public async Task<IActionResult> RequestReservation([FromBody] CreateReservationRequestDto dto)
     {
         var charityId = _currentUserService.UserId;

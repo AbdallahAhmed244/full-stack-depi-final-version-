@@ -38,6 +38,11 @@ public class ReservationService : IReservationService
             return Result<ReservationDto>.Failure("Charity account is suspended.");
         }
 
+        if (!charity.IsVerified)
+        {
+            return Result<ReservationDto>.Failure("Your charity account is pending administrator verification. You cannot request reservations until approved.");
+        }
+
         var listing = await _context.FoodListings
             .Include(l => l.Provider)
             .FirstOrDefaultAsync(l => l.Id == foodListingId);
@@ -564,11 +569,22 @@ public class ReservationService : IReservationService
         int notifiedCount = 0;
         foreach (var r in upcoming)
         {
+            var relatedKey = $"reservation:{r.Id}";
+            var alreadyReminded = await _context.Notifications.AnyAsync(n =>
+                n.UserId == r.CharityId
+                && n.Title == "Upcoming Food Pickup Reminder"
+                && n.RelatedEntityId == relatedKey);
+
+            if (alreadyReminded)
+            {
+                continue;
+            }
+
             await _notificationService.SendNotificationAsync(
                 r.CharityId,
                 "Upcoming Food Pickup Reminder",
                 $"Reminder: Your pickup for '{r.FoodListing?.FoodName}' is scheduled within the next 2 hours ({r.PickupDateTime:t}).",
-                $"reservation:{r.Id}");
+                relatedKey);
 
             if (r.FoodListing != null)
             {
@@ -576,7 +592,7 @@ public class ReservationService : IReservationService
                     r.FoodListing.ProviderId,
                     "Upcoming Food Pickup Reminder",
                     $"Reminder: Charity pickup for '{r.FoodListing.FoodName}' is scheduled within the next 2 hours ({r.PickupDateTime:t}).",
-                    $"reservation:{r.Id}");
+                    relatedKey);
             }
             notifiedCount++;
         }

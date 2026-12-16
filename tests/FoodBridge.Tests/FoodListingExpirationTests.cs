@@ -73,7 +73,7 @@ public class FoodListingExpirationTests
         var db = TestDbContextFactory.Create(Guid.NewGuid().ToString());
         var service = new FoodListingService(db, _mockFileStorage.Object, _mockNotification.Object);
 
-        var provider = new ApplicationUser { Id = "p-min", FullName = "Provider", UserType = UserType.FoodProvider, Status = UserStatus.Active };
+        var provider = new ApplicationUser { Id = "p-min", FullName = "Provider", UserType = UserType.FoodProvider, IsVerified = true, Status = UserStatus.Active };
         db.Users.Add(provider);
         await db.SaveChangesAsync();
 
@@ -95,5 +95,82 @@ public class FoodListingExpirationTests
 
         Assert.False(result.Succeeded);
         Assert.Contains("Minimum donation quantity", result.Error);
+    }
+
+    [Fact]
+    public async Task CreateListingAsync_WhenProviderIsNotVerified_ReturnsFailure()
+    {
+        var db = TestDbContextFactory.Create(Guid.NewGuid().ToString());
+        var service = new FoodListingService(db, _mockFileStorage.Object, _mockNotification.Object);
+
+        var provider = new ApplicationUser
+        {
+            Id = "p-unverified",
+            FullName = "Pending Provider",
+            UserType = UserType.FoodProvider,
+            IsVerified = false,
+            Status = UserStatus.Active
+        };
+        db.Users.Add(provider);
+        await db.SaveChangesAsync();
+
+        var dto = new FoodBridge.Application.DTOs.CreateFoodListingDto
+        {
+            FoodName = "Fresh Bread",
+            Description = "Surplus bakery items",
+            FoodCategory = FoodCategory.BakeryAndPastry,
+            Quantity = 10,
+            UnitOfMeasurement = "kg",
+            PreparationDate = DateTime.UtcNow.AddHours(-1),
+            PickupDeadline = DateTime.UtcNow.AddHours(4),
+            PickupAddress = "123 Cairo St",
+            StorageConditions = "Room Temp",
+            Allergens = "Gluten"
+        };
+
+        var result = await service.CreateListingAsync("p-unverified", dto);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("pending administrator verification", result.Error);
+    }
+
+    [Fact]
+    public async Task CreateListingAsync_WithPastedImageUrl_SavesValidatedImageUrl()
+    {
+        var db = TestDbContextFactory.Create(Guid.NewGuid().ToString());
+        var service = new FoodListingService(db, _mockFileStorage.Object, _mockNotification.Object);
+
+        var provider = new ApplicationUser
+        {
+            Id = "p-img",
+            FullName = "Verified Provider",
+            OrganizationName = "Cairo Kitchen",
+            UserType = UserType.FoodProvider,
+            IsVerified = true,
+            Status = UserStatus.Active
+        };
+        db.Users.Add(provider);
+        await db.SaveChangesAsync();
+
+        var pastedUrl = "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800";
+        var dto = new FoodBridge.Application.DTOs.CreateFoodListingDto
+        {
+            FoodName = "Artisan Loaves",
+            Description = "Freshly baked loaves",
+            FoodCategory = FoodCategory.BakeryAndPastry,
+            Quantity = 15,
+            UnitOfMeasurement = "items",
+            PreparationDate = DateTime.UtcNow.AddHours(-1),
+            PickupDeadline = DateTime.UtcNow.AddHours(5),
+            PickupAddress = "123 Cairo St",
+            StorageConditions = "Dry",
+            Allergens = "Gluten",
+            ImageUrl = pastedUrl
+        };
+
+        var result = await service.CreateListingAsync("p-img", dto);
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal(pastedUrl, result.Data!.ImageUrl);
     }
 }
