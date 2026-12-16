@@ -55,7 +55,12 @@ async function loadAdminVerifications() {
         });
         const users = await res.json();
         // Only active unverified users (exclude admins and suspended/rejected users)
-        const pending = users.filter(u => u.userType !== 3 && !u.isVerified && (u.status === 1 || u.status === 'Active'));
+        const pending = users.filter(u =>
+            u.userType !== 3 &&
+            u.userType !== 'Administrator' &&
+            !u.isVerified &&
+            (u.status === 1 || u.status === 'Active')
+        );
 
         const dict = i18nDict[currentLang] || i18nDict.en;
         const isAr = currentLang === 'ar';
@@ -65,12 +70,14 @@ async function loadAdminVerifications() {
             return;
         }
 
-        container.innerHTML = pending.map(u => `
+        container.innerHTML = pending.map(u => {
+            const isProvider = u.userType === 1 || u.userType === 'FoodProvider';
+            return `
             <div id="verif-card-${u.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50 dark:bg-slate-800/50 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-300">
                 <div>
                     <div class="flex items-center space-x-2 mb-1">
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.userType === 1 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-                            ${u.userType === 1 ? (isAr ? 'مزود طعام' : 'Provider') : (isAr ? 'جمعية خيرية' : 'Charity')}: ${escapeHtml(u.specificType)}
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isProvider ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                            ${isProvider ? (isAr ? 'مزود طعام' : 'Provider') : (isAr ? 'جمعية خيرية' : 'Charity')}: ${escapeHtml(u.specificType)}
                         </span>
                         <span class="text-xs text-slate-400">${isAr ? 'تاريخ التسجيل' : 'Registered'} ${new Date(u.createdAt).toLocaleDateString(isAr ? 'ar-EG' : [])}</span>
                     </div>
@@ -87,7 +94,8 @@ async function loadAdminVerifications() {
                     </button>
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
 
     } catch (err) {
         console.error('Error fetching verifications:', err);
@@ -218,7 +226,9 @@ async function loadAdminUsers() {
                 toggleAction = `<button onclick="setUserStatus('${u.id}', true)" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition inline-flex items-center"><i class="fa-solid fa-ban mr-1"></i>${dict.suspend}</button>`;
             }
 
-            const uTypeName = u.userType === 1 ? (isAr ? 'مزود طعام' : 'Provider') : u.userType === 2 ? (isAr ? 'جمعية خيرية' : 'Charity') : (isAr ? 'مشرف' : 'Admin');
+            const isProvider = u.userType === 1 || u.userType === 'FoodProvider';
+            const isCharity = u.userType === 2 || u.userType === 'Charity';
+            const uTypeName = isProvider ? (isAr ? 'مزود طعام' : 'Provider') : isCharity ? (isAr ? 'جمعية خيرية' : 'Charity') : (isAr ? 'مشرف' : 'Admin');
             const displayStatus = isCurrentlyLocked 
                 ? (isAr ? 'مقفول أمنياً' : 'Locked Out')
                 : (isSuspended ? (isAr ? 'مجمّد' : 'Suspended') : (isAr ? 'نشط' : 'Active'));
