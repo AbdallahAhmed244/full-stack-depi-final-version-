@@ -85,13 +85,23 @@ function handleMaintenanceModeChanged(status) {
                     );
                 }
 
-                overlay.classList.remove('hidden');
+                const signInView = document.getElementById('view-signin');
+                const isOnSignInPage = (typeof currentView !== 'undefined' && currentView === 'signin')
+                    || (signInView && !signInView.classList.contains('hidden'));
+
                 renderMaintenanceScreen();
 
-                // Close other modals, but NEVER close authModal so admin sign-in is uninterrupted!
-                document.querySelectorAll('.fixed.inset-0:not(#maintenanceOverlay):not(#authModal)').forEach(m => {
-                    m.classList.add('hidden');
-                });
+                if (isOnSignInPage) {
+                    // Keep maintenance overlay hidden while Admin is typing credentials on Sign-In page
+                    overlay.classList.add('hidden');
+                } else {
+                    overlay.classList.remove('hidden');
+
+                    // Close other modals, but NEVER close authModal so admin sign-in is uninterrupted!
+                    document.querySelectorAll('.fixed.inset-0:not(#maintenanceOverlay):not(#authModal)').forEach(m => {
+                        m.classList.add('hidden');
+                    });
+                }
             }
         } else {
             overlay.classList.add('hidden');
