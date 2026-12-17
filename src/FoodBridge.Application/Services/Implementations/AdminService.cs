@@ -37,6 +37,8 @@ public class AdminService : IAdminService
 
     public async Task<AdminDashboardStatsDto> GetDashboardStatsAsync()
     {
+        await SweepOverdueListingsAsync();
+
         var totalUsers = await _context.Users.CountAsync();
         var totalProviders = await _context.Users.CountAsync(u => u.UserType == UserType.FoodProvider);
         var totalCharities = await _context.Users.CountAsync(u => u.UserType == UserType.Charity);
@@ -436,37 +438,174 @@ public class AdminService : IAdminService
         return Result.Success();
     }
 
+    private async Task SweepOverdueListingsAsync()
+    {
+        var now = DateTime.UtcNow;
+        var overdue = await _context.FoodListings
+            .Include(l => l.Reservations)
+                .ThenInclude(r => r.Charity)
+            .Where(l => (l.Status == FoodListingStatus.Available || l.Status == FoodListingStatus.Reserved)
+                        && l.PickupDeadline < now)
+            .ToListAsync();
+
+        if (!overdue.Any()) return;
+
+        foreach (var listing in overdue)
+        {
+            listing.Status = FoodListingStatus.Expired;
+            listing.UpdatedAt = DateTimeOffset.UtcNow;
+
+            var noShowRes = listing.Reservations
+                .FirstOrDefault(r => r.Status == ReservationStatus.ReadyForPickup || r.Status == ReservationStatus.Accepted);
+
+            if (noShowRes != null)
+            {
+                var wasReady = noShowRes.Status == ReservationStatus.ReadyForPickup;
+                var charityOrg = noShowRes.Charity?.OrganizationName ?? "the reserving charity";
+                var providerUser = await _context.Users.FindAsync(listing.ProviderId);
+                var providerOrg = providerUser?.OrganizationName ?? "the food provider";
+
+                noShowRes.Status = ReservationStatus.Cancelled;
+                noShowRes.CancellationReason = wasReady
+                    ? "Charity No-Show (ReadyForPickup): Provider marked food ready, but charity failed to confirm pickup before deadline."
+                    : "Charity No-Show (Accepted): Provider accepted reservation, but charity failed to confirm pickup before deadline.";
+
+                await _notificationService.SendNotificationAsync(
+                    noShowRes.CharityId,
+                    "Missed Pickup Alert",
+                    $"You missed the pickup deadline for '{listing.FoodName}' prepared by {providerOrg}. This no-show incident has been logged for administrative review.",
+                    $"reservation:{noShowRes.Id}");
+
+                await _notificationService.SendNotificationAsync(
+                    listing.ProviderId,
+                    "Listing Expired — Charity No-Show",
+                    $"Your food listing '{listing.FoodName}' expired because {charityOrg} did not collect it before the deadline. Responsibility was logged against the charity (not your account).",
+                    $"listing:{listing.Id}");
+            }
+            else
+            {
+                var pendingReservations = listing.Reservations
+                    .Where(r => r.Status == ReservationStatus.Pending)
+                    .ToList();
+
+                if (pendingReservations.Any())
+                {
+                    foreach (var pending in pendingReservations)
+                    {
+                        pending.Status = ReservationStatus.Cancelled;
+                        pending.CancellationReason = "Provider No-Response: Pickup deadline passed before the provider responded to the request.";
+
+                        await _notificationService.SendNotificationAsync(
+                            pending.CharityId,
+                            "Reservation Request Expired",
+                            $"Your pending request for '{listing.FoodName}' expired because the provider did not respond before the pickup deadline.",
+                            $"reservation:{pending.Id}");
+                    }
+
+                    await _notificationService.SendNotificationAsync(
+                        listing.ProviderId,
+                        "Listing Expired — Unanswered Requests",
+                        $"Your food listing '{listing.FoodName}' expired with {pendingReservations.Count} unanswered charity reservation request(s).",
+                        $"listing:{listing.Id}");
+                }
+                else
+                {
+                    await _notificationService.SendNotificationAsync(
+                        listing.ProviderId,
+                        "Listing Expired",
+                        $"Your food listing '{listing.FoodName}' has expired as the pickup deadline passed without being claimed.",
+                        $"listing:{listing.Id}");
+                }
+            }
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    private static (string Responsibility, Reservation? KeyReservation, string ContextSummary) AnalyzeExpiryFault(FoodListing listing)
+    {
+        var noShowRes = listing.Reservations
+            .OrderByDescending(r => r.RequestDate)
+            .FirstOrDefault(r =>
+                r.Status == ReservationStatus.ReadyForPickup
+                || r.Status == ReservationStatus.Accepted
+                || (r.Status == ReservationStatus.Cancelled
+                    && r.CancellationReason != null
+                    && r.CancellationReason.StartsWith("Charity No-Show", StringComparison.OrdinalIgnoreCase)));
+
+        if (noShowRes != null)
+        {
+            var wasReady = noShowRes.Status == ReservationStatus.ReadyForPickup
+                || (noShowRes.CancellationReason?.Contains("ReadyForPickup", StringComparison.OrdinalIgnoreCase) ?? false);
+            var charityOrg = noShowRes.Charity?.OrganizationName ?? "Charity";
+            var summary = wasReady
+                ? $"Charity No-Show: Provider prepared food (Ready for Pickup), but '{charityOrg}' failed to collect before the deadline."
+                : $"Charity No-Show: Provider accepted reservation for '{charityOrg}', but charity failed to collect before the deadline.";
+            return ("CharityNoShow", noShowRes, summary);
+        }
+
+        var unansweredRes = listing.Reservations
+            .OrderByDescending(r => r.RequestDate)
+            .FirstOrDefault(r =>
+                r.Status == ReservationStatus.Pending
+                || (r.Status == ReservationStatus.Cancelled
+                    && r.CancellationReason != null
+                    && r.CancellationReason.StartsWith("Provider No-Response", StringComparison.OrdinalIgnoreCase)));
+
+        if (unansweredRes != null)
+        {
+            var charityOrg = unansweredRes.Charity?.OrganizationName ?? "a charity";
+            return ("ProviderNoResponse", unansweredRes,
+                $"Provider No-Response: '{charityOrg}' requested this food, but the provider never accepted or declined before expiration.");
+        }
+
+        return ("Unclaimed", null, "Unclaimed: No charity requested or held an active reservation before the pickup deadline.");
+    }
+
     public async Task<List<FoodListingDto>> GetExpiredListingsAsync()
     {
+        await SweepOverdueListingsAsync();
+
         var listings = await _context.FoodListings
             .Include(l => l.Provider)
+            .Include(l => l.Reservations)
+                .ThenInclude(r => r.Charity)
             .Where(l => l.Status == FoodListingStatus.Expired)
             .OrderByDescending(l => l.PickupDeadline)
             .AsNoTracking()
             .ToListAsync();
 
-        return listings.Select(l => new FoodListingDto
+        return listings.Select(l =>
         {
-            Id = l.Id,
-            ProviderId = l.ProviderId,
-            ProviderName = l.Provider?.FullName ?? "Unknown",
-            ProviderOrganization = l.Provider?.OrganizationName ?? "Unknown",
-            ProviderType = l.Provider?.SpecificType ?? "Provider",
-            FoodName = l.FoodName,
-            Description = l.Description,
-            FoodCategory = l.FoodCategory,
-            Quantity = l.Quantity,
-            UnitOfMeasurement = l.UnitOfMeasurement,
-            PreparationDate = l.PreparationDate,
-            PickupDeadline = l.PickupDeadline,
-            PickupAddress = l.PickupAddress,
-            StorageConditions = l.StorageConditions,
-            Allergens = l.Allergens,
-            ImageUrl = l.ImageUrl,
-            Status = l.Status,
-            IsReported = l.IsReported,
-            ReportReason = l.ReportReason,
-            CreatedAt = l.CreatedAt
+            var (responsibility, keyRes, summary) = AnalyzeExpiryFault(l);
+            return new FoodListingDto
+            {
+                Id = l.Id,
+                ProviderId = l.ProviderId,
+                ProviderName = l.Provider?.FullName ?? "Unknown",
+                ProviderOrganization = l.Provider?.OrganizationName ?? "Unknown",
+                ProviderType = l.Provider?.SpecificType ?? "Provider",
+                FoodName = l.FoodName,
+                Description = l.Description,
+                FoodCategory = l.FoodCategory,
+                Quantity = l.Quantity,
+                UnitOfMeasurement = l.UnitOfMeasurement,
+                PreparationDate = l.PreparationDate,
+                PickupDeadline = l.PickupDeadline,
+                PickupAddress = l.PickupAddress,
+                StorageConditions = l.StorageConditions,
+                Allergens = l.Allergens,
+                ImageUrl = l.ImageUrl,
+                Status = l.Status,
+                IsReported = l.IsReported,
+                ReportReason = l.ReportReason,
+                ExpiryResponsibility = responsibility,
+                ResponsibleCharityId = keyRes?.CharityId,
+                ResponsibleCharityName = keyRes?.Charity?.FullName,
+                ResponsibleCharityOrganization = keyRes?.Charity?.OrganizationName,
+                ExpiryContextSummary = summary,
+                CreatedAt = l.CreatedAt
+            };
         }).ToList();
     }
 
@@ -474,6 +613,8 @@ public class AdminService : IAdminService
     {
         var listing = await _context.FoodListings
             .Include(l => l.Provider)
+            .Include(l => l.Reservations)
+                .ThenInclude(r => r.Charity)
             .FirstOrDefaultAsync(l => l.Id == listingId);
 
         if (listing == null)
@@ -481,19 +622,84 @@ public class AdminService : IAdminService
             return Result.Failure("Listing not found.");
         }
 
-        if (dto.ActionType == "SuspendProvider")
+        var (responsibility, keyRes, _) = AnalyzeExpiryFault(listing);
+        var noShowCharity = responsibility == "CharityNoShow" ? keyRes?.Charity : null;
+        if (responsibility == "CharityNoShow" && noShowCharity == null && keyRes != null)
         {
+            noShowCharity = await _context.Users.FindAsync(keyRes.CharityId);
+        }
+
+        if (dto.ActionType == "WarnCharity")
+        {
+            if (noShowCharity == null)
+            {
+                return Result.Failure("No charity no-show record is linked to this expired listing.");
+            }
+
+            listing.ReportReason = $"Charity Warned ({noShowCharity.OrganizationName}): {dto.Notes}";
+            var audit = new AuditLog
+            {
+                AdminId = adminId,
+                Action = "WarnCharityNoShow",
+                TargetEntity = "ApplicationUser",
+                TargetId = noShowCharity.Id,
+                Details = $"Official missed-pickup warning sent to charity '{noShowCharity.OrganizationName}' for no-show on '{listing.FoodName}' (Listing #{listingId}). Reason: {dto.Notes}",
+                Timestamp = DateTimeOffset.UtcNow
+            };
+            _context.AuditLogs.Add(audit);
+
+            await _notificationService.SendNotificationAsync(
+                noShowCharity.Id,
+                "Missed Pickup Compliance Warning",
+                $"Administrative Notice: Your organization missed the confirmed pickup for '{listing.FoodName}' ({listing.Quantity} {listing.UnitOfMeasurement}). Repeated no-shows may lead to account suspension. Notes: {dto.Notes}",
+                $"listing:{listingId}");
+        }
+        else if (dto.ActionType == "SuspendCharity")
+        {
+            if (noShowCharity == null)
+            {
+                return Result.Failure("No charity no-show record is linked to this expired listing.");
+            }
+
+            noShowCharity.Status = UserStatus.Suspended;
+            listing.ReportReason = $"Charity Suspended ({noShowCharity.OrganizationName}): {dto.Notes}";
+
+            var audit = new AuditLog
+            {
+                AdminId = adminId,
+                Action = "SuspendCharityNoShow",
+                TargetEntity = "ApplicationUser",
+                TargetId = noShowCharity.Id,
+                Details = $"Charity '{noShowCharity.OrganizationName}' suspended due to missed pickup / no-show on '{listing.FoodName}' (Listing #{listingId}). Reason: {dto.Notes}",
+                Timestamp = DateTimeOffset.UtcNow
+            };
+            _context.AuditLogs.Add(audit);
+
+            await _notificationService.SendNotificationAsync(
+                noShowCharity.Id,
+                "Account Suspended - Missed Pickup Policy",
+                $"Your charity account was suspended following administrative review of a missed pickup on '{listing.FoodName}'. Reason: {dto.Notes}",
+                $"listing:{listingId}");
+        }
+        else if (dto.ActionType == "SuspendProvider")
+        {
+            if (responsibility == "CharityNoShow")
+            {
+                return Result.Failure("Fairness rule: This listing expired due to a Charity No-Show after the provider prepared it. Take action against the responsible charity or record safe disposal instead.");
+            }
+
             if (listing.Provider != null)
             {
                 listing.Provider.Status = UserStatus.Suspended;
             }
+            listing.ReportReason = $"Provider Suspended: {dto.Notes}";
             var audit = new AuditLog
             {
                 AdminId = adminId,
                 Action = "SuspendProviderWasteViolation",
                 TargetEntity = "ApplicationUser",
                 TargetId = listing.ProviderId,
-                Details = $"Provider suspended due to waste/expiry violation on listing '{listing.FoodName}' (ID: {listingId}). Notes: {dto.Notes}",
+                Details = $"Provider suspended due to waste/expiry violation on listing '{listing.FoodName}' (ID: {listingId}). Reason: {dto.Notes}",
                 Timestamp = DateTimeOffset.UtcNow
             };
             _context.AuditLogs.Add(audit);
@@ -520,6 +726,12 @@ public class AdminService : IAdminService
         }
         else
         {
+            if (responsibility == "CharityNoShow")
+            {
+                return Result.Failure("Fairness rule: This listing expired due to a Charity No-Show after the provider prepared it. Take action against the responsible charity or record safe disposal instead.");
+            }
+
+            listing.ReportReason = $"Provider Warned: {dto.Notes}";
             var audit = new AuditLog
             {
                 AdminId = adminId,

@@ -12,7 +12,7 @@ public class ListingExpirationHostedService : BackgroundService
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<ListingExpirationHostedService> _logger;
-    private readonly TimeSpan _checkInterval = TimeSpan.FromMinutes(1);
+    private readonly TimeSpan _checkInterval = TimeSpan.FromSeconds(30);
 
     public ListingExpirationHostedService(
         IServiceProvider serviceProvider,

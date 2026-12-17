@@ -75,6 +75,12 @@ public class FoodListingDto
     public bool IsReported { get; set; }
     public string? ReportReason { get; set; }
 
+    public string? ExpiryResponsibility { get; set; }
+    public string? ResponsibleCharityId { get; set; }
+    public string? ResponsibleCharityName { get; set; }
+    public string? ResponsibleCharityOrganization { get; set; }
+    public string? ExpiryContextSummary { get; set; }
+
     public byte[]? RowVersion { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }

@@ -29,6 +29,9 @@ public class FoodListingService : IFoodListingService
         _notificationService = notificationService;
     }
 
+    private static DateTime NormalizeToUtc(DateTime dt) =>
+        dt.Kind == DateTimeKind.Local ? dt.ToUniversalTime() : DateTime.SpecifyKind(dt, DateTimeKind.Utc);
+
     public async Task<Result<FoodListingDto>> CreateListingAsync(
         string providerId,
         CreateFoodListingDto dto,
@@ -73,12 +76,15 @@ public class FoodListingService : IFoodListingService
             }
         }
 
-        if (dto.PickupDeadline <= DateTime.UtcNow)
+        var prepUtc = NormalizeToUtc(dto.PreparationDate);
+        var deadlineUtc = NormalizeToUtc(dto.PickupDeadline);
+
+        if (deadlineUtc <= DateTime.UtcNow)
         {
             return Result<FoodListingDto>.Failure("Pickup deadline must be set to a future date and time.");
         }
 
-        if (dto.PickupDeadline <= dto.PreparationDate)
+        if (deadlineUtc <= prepUtc)
         {
             return Result<FoodListingDto>.Failure("Pickup deadline must be after the preparation/availability date.");
         }
@@ -107,8 +113,8 @@ public class FoodListingService : IFoodListingService
             FoodCategory = dto.FoodCategory,
             Quantity = dto.Quantity,
             UnitOfMeasurement = dto.UnitOfMeasurement ?? "kg",
-            PreparationDate = dto.PreparationDate,
-            PickupDeadline = dto.PickupDeadline,
+            PreparationDate = prepUtc,
+            PickupDeadline = deadlineUtc,
             PickupAddress = dto.PickupAddress,
             StorageConditions = dto.StorageConditions,
             Allergens = dto.Allergens,
@@ -171,7 +177,10 @@ public class FoodListingService : IFoodListingService
             }
         }
 
-        if (dto.PickupDeadline <= dto.PreparationDate)
+        var updatePrepUtc = NormalizeToUtc(dto.PreparationDate);
+        var updateDeadlineUtc = NormalizeToUtc(dto.PickupDeadline);
+
+        if (updateDeadlineUtc <= updatePrepUtc)
         {
             return Result<FoodListingDto>.Failure("Pickup deadline must be after the preparation date.");
         }
@@ -203,8 +212,8 @@ public class FoodListingService : IFoodListingService
         {
             listing.UnitOfMeasurement = dto.UnitOfMeasurement;
         }
-        listing.PreparationDate = dto.PreparationDate;
-        listing.PickupDeadline = dto.PickupDeadline;
+        listing.PreparationDate = updatePrepUtc;
+        listing.PickupDeadline = updateDeadlineUtc;
         listing.PickupAddress = dto.PickupAddress;
         listing.StorageConditions = dto.StorageConditions;
         listing.Allergens = dto.Allergens;
@@ -280,6 +289,8 @@ public class FoodListingService : IFoodListingService
 
     public async Task<PagedResult<FoodListingDto>> DiscoverListingsAsync(FoodListingFilterDto filter)
     {
+        await ProcessExpiredListingsAsync();
+
         var query = _context.FoodListings
             .Include(l => l.Provider)
             .ThenInclude(p => p!.ReviewsReceived)
@@ -463,6 +474,8 @@ public class FoodListingService : IFoodListingService
     {
         var now = DateTime.UtcNow;
         var expiredListings = await _context.FoodListings
+            .Include(l => l.Reservations)
+                .ThenInclude(r => r.Charity)
             .Where(l => (l.Status == FoodListingStatus.Available || l.Status == FoodListingStatus.Reserved) 
                         && l.PickupDeadline < now)
             .ToListAsync();
@@ -474,11 +487,68 @@ public class FoodListingService : IFoodListingService
             listing.Status = FoodListingStatus.Expired;
             listing.UpdatedAt = DateTimeOffset.UtcNow;
 
-            await _notificationService.SendNotificationAsync(
-                listing.ProviderId,
-                "Listing Expired",
-                $"Your food listing '{listing.FoodName}' has expired as the pickup deadline passed.",
-                $"listing:{listing.Id}");
+            var noShowRes = listing.Reservations
+                .FirstOrDefault(r => r.Status == ReservationStatus.ReadyForPickup || r.Status == ReservationStatus.Accepted);
+
+            if (noShowRes != null)
+            {
+                var wasReady = noShowRes.Status == ReservationStatus.ReadyForPickup;
+                var charityOrg = noShowRes.Charity?.OrganizationName ?? "the reserving charity";
+                var providerUser = await _context.Users.FindAsync(listing.ProviderId);
+                var providerOrg = providerUser?.OrganizationName ?? "the food provider";
+
+                noShowRes.Status = ReservationStatus.Cancelled;
+                noShowRes.CancellationReason = wasReady
+                    ? "Charity No-Show (ReadyForPickup): Provider marked food ready, but charity failed to confirm pickup before deadline."
+                    : "Charity No-Show (Accepted): Provider accepted reservation, but charity failed to confirm pickup before deadline.";
+
+                await _notificationService.SendNotificationAsync(
+                    noShowRes.CharityId,
+                    "Missed Pickup Alert",
+                    $"You missed the pickup deadline for '{listing.FoodName}' prepared by {providerOrg}. This no-show incident has been logged for administrative review.",
+                    $"reservation:{noShowRes.Id}");
+
+                await _notificationService.SendNotificationAsync(
+                    listing.ProviderId,
+                    "Listing Expired — Charity No-Show",
+                    $"Your food listing '{listing.FoodName}' expired because {charityOrg} did not collect it before the deadline. Responsibility was logged against the charity (not your account).",
+                    $"listing:{listing.Id}");
+            }
+            else
+            {
+                var pendingReservations = listing.Reservations
+                    .Where(r => r.Status == ReservationStatus.Pending)
+                    .ToList();
+
+                if (pendingReservations.Any())
+                {
+                    foreach (var pending in pendingReservations)
+                    {
+                        pending.Status = ReservationStatus.Cancelled;
+                        pending.CancellationReason = "Provider No-Response: Pickup deadline passed before the provider responded to the request.";
+
+                        await _notificationService.SendNotificationAsync(
+                            pending.CharityId,
+                            "Reservation Request Expired",
+                            $"Your pending request for '{listing.FoodName}' expired because the provider did not respond before the pickup deadline.",
+                            $"reservation:{pending.Id}");
+                    }
+
+                    await _notificationService.SendNotificationAsync(
+                        listing.ProviderId,
+                        "Listing Expired — Unanswered Requests",
+                        $"Your food listing '{listing.FoodName}' expired with {pendingReservations.Count} unanswered charity reservation request(s).",
+                        $"listing:{listing.Id}");
+                }
+                else
+                {
+                    await _notificationService.SendNotificationAsync(
+                        listing.ProviderId,
+                        "Listing Expired",
+                        $"Your food listing '{listing.FoodName}' has expired as the pickup deadline passed without being claimed.",
+                        $"listing:{listing.Id}");
+                }
+            }
         }
 
         await _context.SaveChangesAsync();

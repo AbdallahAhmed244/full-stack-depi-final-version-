@@ -1741,6 +1741,7 @@
             </div>
             <form onsubmit="handleWasteActionSubmit(event)" class="space-y-3.5">
                 <input type="hidden" id="wasteActionListingId" value="">
+                <div id="wasteActionResponsibilityBanner" class="p-3 rounded-xl text-xs bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 leading-relaxed"></div>
                 <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
                     <div class="flex justify-between">
                         <span class="text-slate-500 dark:text-slate-400" data-i18n="foodItemLabel">صنف الطعام:</span>
@@ -1749,6 +1750,10 @@
                     <div class="flex justify-between">
                         <span class="text-slate-500 dark:text-slate-400" data-i18n="providerLabel">الجهة المزودة:</span>
                         <span id="wasteActionProviderName" class="font-semibold text-slate-700 dark:text-slate-300">-</span>
+                    </div>
+                    <div id="wasteActionCharityRow" class="hidden flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">الجمعية المرتبطة:</span>
+                        <span id="wasteActionCharityName" class="font-bold text-purple-700 dark:text-purple-300">-</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-500 dark:text-slate-400" data-i18n="wastedQuantityLabel">الكمية المهدرة:</span>
@@ -2239,9 +2244,9 @@
 <script src="/js/signalr-client.js?v=4.5"></script>
 <script src="/js/maintenance.js?v=4.6"></script>
 <script src="/js/portals/explore.js?v=4.5"></script>
-<script src="/js/portals/provider.js?v=4.5"></script>
+<script src="/js/portals/provider.js?v=4.7"></script>
 <script src="/js/portals/charity.js?v=4.3"></script>
-<script src="/js/portals/admin.js?v=4.6"></script>
+<script src="/js/portals/admin.js?v=4.7"></script>
 <script src="/js/portals/impact.js?v=3.5"></script>
 <script src="/js/map.js?v=3.5"></script>
 <script src="/js/app.js?v=3.5"></script>

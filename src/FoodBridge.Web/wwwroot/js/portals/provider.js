@@ -107,7 +107,7 @@ async function loadProviderRequests() {
             if (isPending) {
                 buttons = `
                     <div class="flex items-center space-x-2">
-                        <button onclick="openAcceptReservationModal(${r.id}, '${escapeHtml(r.foodName)}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                        <button onclick="openAcceptReservationModal(${r.id}, '${escapeHtml(r.foodName).replace(/'/g, "\\'")}', '${r.pickupDeadline || ''}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
                             <i class="fa-solid fa-check ${isAr ? 'ml-1' : 'mr-1'}"></i> ${dict.acceptPickup}
                         </button>
                         <button onclick="rejectReservation(${r.id})" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200">
@@ -193,6 +193,12 @@ function closeCreateListingModal() {
     document.getElementById('createListingModal').classList.add('hidden');
 }
 
+function localDateTimeToUtcIso(val) {
+    if (!val) return val;
+    const d = new Date(val);
+    return isNaN(d.getTime()) ? val : d.toISOString();
+}
+
 async function handleCreateListing(e) {
     e.preventDefault();
     if (!currentUser) return;
@@ -202,8 +208,8 @@ async function handleCreateListing(e) {
     const quantity = parseFloat(document.getElementById('createQuantity').value);
     const unitOfMeasurement = document.getElementById('createUnit').value;
     const description = document.getElementById('createDescription').value;
-    const prepDate = document.getElementById('createPrepDate').value;
-    const pickupDeadline = document.getElementById('createPickupDeadline').value;
+    const prepDate = localDateTimeToUtcIso(document.getElementById('createPrepDate').value);
+    const pickupDeadline = localDateTimeToUtcIso(document.getElementById('createPickupDeadline').value);
     const storageConditions = document.getElementById('createStorage').value;
     const allergens = document.getElementById('createAllergens').value;
     const pickupAddress = document.getElementById('createAddress').value;
@@ -305,11 +311,20 @@ async function markListingUnavailable(listingId) {
     }
 }
 
-function openAcceptReservationModal(reservationId, foodName) {
+function openAcceptReservationModal(reservationId, foodName, pickupDeadlineIso = '') {
     document.getElementById('acceptReservationId').value = reservationId;
 
     const now = new Date();
-    const scheduled = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+    let scheduled = new Date(now.getTime() + 60 * 60 * 1000);
+    if (pickupDeadlineIso) {
+        const deadlineDate = new Date(pickupDeadlineIso);
+        if (!isNaN(deadlineDate.getTime()) && deadlineDate > now) {
+            const safeBeforeDeadline = new Date(Math.max(now.getTime() + 60 * 1000, deadlineDate.getTime() - 5 * 60 * 1000));
+            if (scheduled > deadlineDate) {
+                scheduled = safeBeforeDeadline;
+            }
+        }
+    }
     const scheduledStr = new Date(scheduled.getTime() - scheduled.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
     document.getElementById('acceptPickupDateTime').value = scheduledStr;
@@ -325,7 +340,7 @@ function closeAcceptReservationModal() {
 async function handleAcceptReservationSubmit(e) {
     e.preventDefault();
     const id = document.getElementById('acceptReservationId').value;
-    const pickupDateTime = document.getElementById('acceptPickupDateTime').value;
+    const pickupDateTime = localDateTimeToUtcIso(document.getElementById('acceptPickupDateTime').value);
     const confirmedLocation = document.getElementById('acceptLocation').value;
 
     try {

@@ -131,7 +131,19 @@ public class ReservationService : IReservationService
             return Result<ReservationDto>.Failure($"Cannot accept reservation in status {reservation.Status}.");
         }
 
-        if (dto.PickupDateTime > reservation.FoodListing.PickupDeadline)
+        var pickupUtc = dto.PickupDateTime.Kind == DateTimeKind.Local
+            ? dto.PickupDateTime.ToUniversalTime()
+            : DateTime.SpecifyKind(dto.PickupDateTime, DateTimeKind.Utc);
+        var deadlineUtc = reservation.FoodListing.PickupDeadline.Kind == DateTimeKind.Local
+            ? reservation.FoodListing.PickupDeadline.ToUniversalTime()
+            : DateTime.SpecifyKind(reservation.FoodListing.PickupDeadline, DateTimeKind.Utc);
+
+        if (deadlineUtc <= DateTime.UtcNow)
+        {
+            return Result<ReservationDto>.Failure("This food listing's pickup deadline has already passed.");
+        }
+
+        if (pickupUtc > deadlineUtc)
         {
             return Result<ReservationDto>.Failure("Confirmed pickup time cannot exceed the listing's pickup deadline.");
         }
@@ -142,7 +154,7 @@ public class ReservationService : IReservationService
         }
 
         reservation.Status = ReservationStatus.Accepted;
-        reservation.PickupDateTime = dto.PickupDateTime;
+        reservation.PickupDateTime = pickupUtc;
         reservation.ConfirmedLocation = dto.ConfirmedLocation;
 
         reservation.FoodListing.Status = FoodListingStatus.Reserved;
@@ -237,6 +249,11 @@ public class ReservationService : IReservationService
             return Result<ReservationDto>.Failure("Reservation must be in Accepted status to mark as Ready for Pickup.");
         }
 
+        if (reservation.FoodListing.Status == FoodListingStatus.Expired || reservation.FoodListing.PickupDeadline < DateTime.UtcNow)
+        {
+            return Result<ReservationDto>.Failure("Cannot mark as Ready for Pickup because the pickup deadline has already passed.");
+        }
+
         reservation.Status = ReservationStatus.ReadyForPickup;
         await _context.SaveChangesAsync();
 
@@ -270,6 +287,11 @@ public class ReservationService : IReservationService
         if (reservation.Status != ReservationStatus.Accepted && reservation.Status != ReservationStatus.ReadyForPickup)
         {
             return Result<ReservationDto>.Failure($"Cannot complete reservation with current status {reservation.Status}.");
+        }
+
+        if (reservation.FoodListing != null && (reservation.FoodListing.Status == FoodListingStatus.Expired || reservation.FoodListing.PickupDeadline < DateTime.UtcNow))
+        {
+            return Result<ReservationDto>.Failure("Cannot confirm pickup: the pickup deadline has already passed and this donation has expired.");
         }
 
         reservation.Status = ReservationStatus.Completed;

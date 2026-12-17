@@ -622,6 +622,20 @@ const ADMIN_AUDIT_ACTIONS = {
         category: 'waste',
         badgeClass: 'bg-yellow-50 dark:bg-yellow-950/40 text-yellow-800 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800'
     },
+    'WarnCharityNoShow': {
+        ar: 'إنذار جمعية (عدم استلام)',
+        en: 'Charity No-Show Warning',
+        icon: 'fa-solid fa-bell-slash',
+        category: 'waste',
+        badgeClass: 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
+    },
+    'SuspendCharityNoShow': {
+        ar: 'تجميد جمعية (تخلّف عن الاستلام)',
+        en: 'Charity No-Show Suspension',
+        icon: 'fa-solid fa-ban',
+        category: 'waste',
+        badgeClass: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+    },
     'RecordWasteDisposal': {
         ar: 'توثيق إتلاف وتخلص آمن',
         en: 'Safe Disposal Logged',
@@ -1075,6 +1089,8 @@ function switchAdminTab(tab) {
     else if (tab === 'waste') loadAdminExpiredListings();
 }
 
+let expiredListingsMap = {};
+
 async function loadAdminExpiredListings() {
     if (!currentUser) return;
     const isAr = currentLang === 'ar';
@@ -1087,6 +1103,11 @@ async function loadAdminExpiredListings() {
         });
         const listings = await res.json();
 
+        expiredListingsMap = {};
+        if (Array.isArray(listings)) {
+            listings.forEach(item => { expiredListingsMap[item.id] = item; });
+        }
+
         if (document.getElementById('adminBadgeExpiredCount')) {
             document.getElementById('adminBadgeExpiredCount').textContent = listings.length;
         }
@@ -1096,47 +1117,151 @@ async function loadAdminExpiredListings() {
             return;
         }
 
-        container.innerHTML = listings.map(item => `
-            <div class="p-4 rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/20 flex flex-col md:flex-row md:items-center justify-between gap-4 transition hover:shadow-md">
+        container.innerHTML = listings.map(item => {
+            const resp = item.expiryResponsibility || 'Unclaimed';
+            const isCharityNoShow = resp === 'CharityNoShow';
+            const isProviderNoResp = resp === 'ProviderNoResponse';
+
+            const cardTheme = isCharityNoShow
+                ? 'border-purple-200 dark:border-purple-900/50 bg-purple-50/50 dark:bg-purple-950/20'
+                : isProviderNoResp
+                    ? 'border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20'
+                    : 'border-amber-200 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/20';
+
+            const iconTheme = isCharityNoShow
+                ? 'bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300'
+                : isProviderNoResp
+                    ? 'bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300'
+                    : 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300';
+
+            const respBadge = isCharityNoShow
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-800"><i class="fa-solid fa-user-xmark ${isAr ? 'ml-1' : 'mr-1'}"></i>${isAr ? 'تخلّف الجمعية عن الاستلام (المزود غير مخطئ)' : 'Charity No-Show (Provider Not At Fault)'}</span>`
+                : isProviderNoResp
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800"><i class="fa-solid fa-hourglass-end ${isAr ? 'ml-1' : 'mr-1'}"></i>${isAr ? 'المزود لم يرد على طلب الحجز' : 'Provider Ignored Request'}</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200"><i class="fa-regular fa-clock ${isAr ? 'ml-1' : 'mr-1'}"></i>${isAr ? 'لم يُحجز قبل انتهاء المهلة' : 'Unclaimed Before Deadline'}</span>`;
+
+            const partyDetail = isCharityNoShow && item.responsibleCharityOrganization
+                ? `<div class="mt-1.5 text-xs font-semibold text-purple-800 dark:text-purple-300 bg-purple-100/70 dark:bg-purple-900/30 px-2.5 py-1.5 rounded-lg border border-purple-200/70 dark:border-purple-800/50"><i class="fa-solid fa-hand-holding-heart ${isAr ? 'ml-1' : 'mr-1'}"></i>${isAr ? 'الجمعية المتخلّفة عن الاستلام:' : 'No-Show Charity:'} <strong>${escapeHtml(item.responsibleCharityOrganization)}</strong>${item.responsibleCharityName ? ` (${escapeHtml(item.responsibleCharityName)})` : ''} — ${isAr ? 'المزود قام بالتأكيد/التجهيز ولم يتم الاستلام قبل المهلة.' : 'Provider confirmed/prepared the food, but charity did not collect in time.'}</div>`
+                : isProviderNoResp && item.responsibleCharityOrganization
+                    ? `<div class="mt-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300 bg-rose-100/60 dark:bg-rose-900/30 px-2.5 py-1.5 rounded-lg border border-rose-200/70 dark:border-rose-800/50"><i class="fa-solid fa-circle-exclamation ${isAr ? 'ml-1' : 'mr-1'}"></i>${isAr ? 'الجمعية التي طلبت الطعام ولم تتلقَّ رداً:' : 'Waiting Charity (No Provider Response):'} <strong>${escapeHtml(item.responsibleCharityOrganization)}</strong></div>`
+                    : '';
+
+            const deadlineDisplay = new Date(item.pickupDeadline).toLocaleString(isAr ? 'ar-EG' : 'en-US', {
+                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            const btnClass = isCharityNoShow
+                ? 'bg-purple-600 hover:bg-purple-700'
+                : 'bg-amber-600 hover:bg-amber-700';
+
+            return `
+            <div class="p-4 rounded-2xl border ${cardTheme} flex flex-col md:flex-row md:items-center justify-between gap-4 transition hover:shadow-md">
                 <div class="flex items-start space-x-3 rtl:space-x-reverse">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold shrink-0">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    <div class="w-10 h-10 rounded-xl ${iconTheme} flex items-center justify-center font-bold shrink-0">
+                        <i class="fa-solid ${isCharityNoShow ? 'fa-user-clock' : 'fa-clock-rotate-left'}"></i>
                     </div>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h4 class="font-bold text-slate-900 dark:white text-sm">${escapeHtml(item.foodName)}</h4>
+                            <h4 class="font-bold text-slate-900 dark:text-white text-sm">${escapeHtml(item.foodName)}</h4>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200">${escapeHtml(formatCategory(item.foodCategory))}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300">${isAr ? 'منتهي الصلاحية' : 'Expired'}</span>
+                            ${respBadge}
                         </div>
                         <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            <span>${escapeHtml(item.providerOrganization)} (${escapeHtml(item.providerName)})</span>
+                            <span>${isAr ? 'المزود:' : 'Provider:'} ${escapeHtml(item.providerOrganization)} (${escapeHtml(item.providerName)})</span>
                             <span class="mx-1">•</span>
                             <span class="font-bold text-amber-700 dark:text-amber-300">${item.quantity} ${escapeHtml(item.unitOfMeasurement)}</span>
                             <span class="mx-1">•</span>
-                            <span>${isAr ? 'انتهت المهلة:' : 'Deadline:'} ${new Date(item.pickupDeadline).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}</span>
+                            <span>${isAr ? 'انتهت المهلة:' : 'Deadline:'} ${deadlineDisplay}</span>
                         </div>
-                        ${item.reportReason ? `<div class="mt-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/70 p-2 rounded-lg border border-slate-200/50 dark:border-slate-700/50"><i class="fa-solid fa-info-circle text-amber-500 mr-1 rtl:ml-1"></i> ${escapeHtml(item.reportReason)}</div>` : ''}
+                        ${partyDetail}
+                        ${item.reportReason ? `<div class="mt-1.5 text-xs text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/70 p-2 rounded-lg border border-slate-200/50 dark:border-slate-700/50"><i class="fa-solid fa-gavel text-amber-500 mr-1 rtl:ml-1"></i> ${escapeHtml(item.reportReason)}</div>` : ''}
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap shrink-0">
-                    <button onclick="openAdminWasteActionModal(${item.id}, '${escapeHtml(item.foodName).replace(/'/g, "\\'")}', '${escapeHtml(item.providerOrganization || item.providerName).replace(/'/g, "\\'")}', ${item.quantity}, '${escapeHtml(item.unitOfMeasurement).replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition flex items-center">
-                        <i class="fa-solid fa-gavel mr-1.5 rtl:ml-1.5"></i> ${isAr ? 'اتخاذ إجراء رقابي' : 'Enforce Action'}
+                    <button onclick="openAdminWasteActionModal(${item.id})" class="px-3.5 py-1.5 rounded-xl ${btnClass} text-white text-xs font-semibold shadow-sm transition flex items-center">
+                        <i class="fa-solid fa-gavel mr-1.5 rtl:ml-1.5"></i> ${isCharityNoShow ? (isAr ? 'إجراء ضد الجمعية / توثيق' : 'Charity Action / Log') : (isAr ? 'اتخاذ إجراء رقابي' : 'Enforce Action')}
                     </button>
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
     } catch (err) {
         console.error('Error fetching expired listings:', err);
     }
 }
 
-function openAdminWasteActionModal(listingId, foodName, providerName, quantity, unit) {
-    document.getElementById('wasteActionListingId').value = listingId;
-    document.getElementById('wasteActionFoodName').textContent = foodName;
-    document.getElementById('wasteActionProviderName').textContent = providerName;
-    document.getElementById('wasteActionQuantity').textContent = `${quantity} ${unit}`;
+function openAdminWasteActionModal(listingId) {
+    const item = expiredListingsMap[listingId];
+    if (!item) return;
+
+    const isAr = currentLang === 'ar';
+    const resp = item.expiryResponsibility || 'Unclaimed';
+    const isCharityNoShow = resp === 'CharityNoShow';
+    const isProviderNoResp = resp === 'ProviderNoResponse';
+
+    document.getElementById('wasteActionListingId').value = item.id;
+    document.getElementById('wasteActionFoodName').textContent = item.foodName;
+    document.getElementById('wasteActionProviderName').textContent = item.providerOrganization || item.providerName;
+    document.getElementById('wasteActionQuantity').textContent = `${item.quantity} ${item.unitOfMeasurement}`;
     document.getElementById('wasteActionNotes').value = '';
-    document.getElementById('wasteActionType').value = 'WarnProvider';
+
+    const charityRow = document.getElementById('wasteActionCharityRow');
+    const charityNameEl = document.getElementById('wasteActionCharityName');
+    if (charityRow && charityNameEl) {
+        if (item.responsibleCharityOrganization) {
+            charityNameEl.textContent = `${item.responsibleCharityOrganization}${item.responsibleCharityName ? ` (${item.responsibleCharityName})` : ''}`;
+            charityRow.classList.remove('hidden');
+        } else {
+            charityRow.classList.add('hidden');
+        }
+    }
+
+    const banner = document.getElementById('wasteActionResponsibilityBanner');
+    if (banner) {
+        if (isCharityNoShow) {
+            banner.className = 'p-3 rounded-xl text-xs bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-purple-900 dark:text-purple-200 leading-relaxed';
+            banner.innerHTML = isAr
+                ? `<i class="fa-solid fa-scale-balanced ml-1 text-purple-600"></i> <strong>تقييم المسؤولية العادل:</strong> المزود قام بتأكيد وتجهيز الطعام، لكن <strong>الجمعية لم تستلمه قبل انتهاء المهلة</strong>. المزود غير مُلام، والإجراءات المتاحة تستهدف الجمعية أو توثيق التخلص الآمن فقط.`
+                : `<i class="fa-solid fa-scale-balanced mr-1 text-purple-600"></i> <strong>Fair Responsibility Verdict:</strong> The provider confirmed & prepared the food, but the <strong>charity failed to collect before the deadline</strong>. The provider is protected from penalties; actions apply to the charity or safe disposal logging.`;
+        } else if (isProviderNoResp) {
+            banner.className = 'p-3 rounded-xl text-xs bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 leading-relaxed';
+            banner.innerHTML = isAr
+                ? `<i class="fa-solid fa-circle-exclamation ml-1 text-rose-600"></i> <strong>تقييم المسؤولية:</strong> كانت هناك جمعية خيرية طلبت الحجز، لكن <strong>المزود لم يرد</strong> بالقبول أو الرفض حتى انتهت الصلاحية.`
+                : `<i class="fa-solid fa-circle-exclamation mr-1 text-rose-600"></i> <strong>Responsibility Verdict:</strong> A charity requested this donation, but the <strong>provider never responded</strong> before expiration.`;
+        } else {
+            banner.className = 'p-3 rounded-xl text-xs bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 leading-relaxed';
+            banner.innerHTML = isAr
+                ? `<i class="fa-solid fa-info-circle ml-1 text-amber-600"></i> <strong>تقييم الحالة:</strong> لم يتم حجز هذا الإعلان من أي جمعية قبل انتهاء المهلة. يمكنك توثيق التخلص الآمن بدون عقوبة، أو تنبيه المزود إذا تكرر نشر مهلة قصيرة جداً.`
+                : `<i class="fa-solid fa-info-circle mr-1 text-amber-600"></i> <strong>Status Verdict:</strong> No charity claimed this listing before expiration. Log safe disposal without penalty, or issue an advisory if short windows recur.`;
+        }
+    }
+
+    const selectEl = document.getElementById('wasteActionType');
+    if (selectEl) {
+        if (isCharityNoShow) {
+            selectEl.innerHTML = `
+                <option value="WarnCharity">${isAr ? 'توجيه إنذار رسمي للجمعية (تخلّف عن الاستلام)' : 'Issue Official Missed-Pickup Warning to Charity'}</option>
+                <option value="SuspendCharity">${isAr ? 'تجميد حساب الجمعية لتكرار عدم الاستلام وإهدار الطعام' : 'Suspend Charity Account (Missed Pickup Policy)'}</option>
+                <option value="RecordDisposal">${isAr ? 'توثيق سجل التخلص الآمن فقط (بدون عقوبة)' : 'Log Safe Disposal Only (No Penalty)'}</option>
+            `;
+            selectEl.value = 'WarnCharity';
+        } else if (isProviderNoResp) {
+            selectEl.innerHTML = `
+                <option value="WarnProvider">${isAr ? 'توجيه إنذار رسمي للمزود (تجاهل طلب الحجز)' : 'Issue Official Warning to Provider (Ignored Request)'}</option>
+                <option value="SuspendProvider">${isAr ? 'تجميد حساب المزود لمخالفة سياسة الهدر' : 'Suspend Provider Account (Waste Policy Violation)'}</option>
+                <option value="RecordDisposal">${isAr ? 'توثيق سجل إتلاف/تدوير آمن فقط' : 'Log Safe Disposal Only'}</option>
+            `;
+            selectEl.value = 'WarnProvider';
+        } else {
+            selectEl.innerHTML = `
+                <option value="RecordDisposal">${isAr ? 'توثيق سجل إتلاف/تدوير آمن (بدون عقوبة)' : 'Log Safe Disposal Only (No Penalty)'}</option>
+                <option value="WarnProvider">${isAr ? 'توجيه تنبيه للمزود لنشر التبرع بمهلة كافية' : 'Send Scheduling Advisory to Provider'}</option>
+                <option value="SuspendProvider">${isAr ? 'تجميد حساب المزود (عند تكرار الإهدار)' : 'Suspend Provider Account (Repeated Waste)'}</option>
+            `;
+            selectEl.value = 'RecordDisposal';
+        }
+    }
+
     document.getElementById('adminWasteActionModal').classList.remove('hidden');
 }
 

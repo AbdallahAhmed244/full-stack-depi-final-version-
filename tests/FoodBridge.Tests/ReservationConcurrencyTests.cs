@@ -321,4 +321,39 @@ public class ReservationConcurrencyTests
         Assert.Equal(1, firstRun);
         Assert.Equal(0, secondRun);
     }
+
+    [Fact]
+    public async Task MarkCompleted_WhenPickupDeadlinePassed_ReturnsFailure()
+    {
+        var db = TestDbContextFactory.Create(Guid.NewGuid().ToString());
+        var service = new ReservationService(db, _mockNotification.Object);
+
+        var provider = new ApplicationUser { Id = "p-exp", OrganizationName = "Provider", IsVerified = true, Status = UserStatus.Active };
+        var charity = new ApplicationUser { Id = "c-exp", OrganizationName = "Charity", IsVerified = true, Status = UserStatus.Active };
+        var listing = new FoodListing
+        {
+            Id = 80,
+            ProviderId = "p-exp",
+            FoodName = "Late Meals",
+            PickupDeadline = DateTime.UtcNow.AddMinutes(-5),
+            Status = FoodListingStatus.Reserved
+        };
+        var reservation = new Reservation
+        {
+            Id = 801,
+            FoodListingId = 80,
+            CharityId = "c-exp",
+            Status = ReservationStatus.ReadyForPickup
+        };
+
+        db.Users.AddRange(provider, charity);
+        db.FoodListings.Add(listing);
+        db.Reservations.Add(reservation);
+        await db.SaveChangesAsync();
+
+        var result = await service.MarkCompletedAsync("c-exp", 801);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains("pickup deadline has already passed", result.Error);
+    }
 }
